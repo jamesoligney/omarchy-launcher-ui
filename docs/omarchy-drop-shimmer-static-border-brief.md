@@ -22,7 +22,7 @@ Prerequisite: dark-ears-shimmer stage is live (commit 46e7463).
 2. **Keep a static accent-colour 1px border on the ears.** Theme accent, theme-aware, no hardcoded colour. Static, no animation, no sweeping band.
 3. **Border only on the bottom and inside edges.** Bottom edge of each ear, and the inside edge (the edge facing the centre / notch, with its 16px curve). **No border on the top edge and no border on the outside edge** — James, 2026-11-30: "the top and outside feel like they extend to infinity." That is the intent — the top and outside should feel like they extend to infinity, with no border stopping them.
 4. **Remove the glass gradient.** The gradient to indicate the glass thing doesn't work — remove the light catch fading down from the top edge (`bar.glass-highlight`) and the lift if it was part of that gradient attempt. Report what the ears are after removal. Do not replace the gradient with another gradient in this stage. Ears stay dark glass, both sides.
-5. **Time and battery: leave them at 10%, remove the border.** James, 2026-11-30: "no, on the time and battery, leave them at 10%, remove the border." The 1px glyph outline at 50% does not work — remove it entirely. Clock and battery percentage stay at **40px SF Compact Display Black, 10% opacity**, with no outline, no box, no background.
+5. **Time and battery: back to 30%, no border.** James, 2026-11-30: "okay i was wrong, those numbers need to go back to 30%." The 1px glyph outline at 50% does not work — remove it entirely. Clock and battery percentage go back to **40px SF Compact Display Black, 30% opacity**, with no outline, no box, no background.
 
 ## Build checklist (standing rules)
 

@@ -113,12 +113,12 @@ widget-spacing           = 0
 
 [primary]
 # The right ear's primaries (time, battery %, weather), larger than the rest.
-# 2026-11-30: time and battery at 40px SF Compact Display Black at 10% opacity,
+# 2026-11-30: time and battery at 40px SF Compact Display Black at 30% opacity,
 # no outline.
 text-size                = 40
 glyph-size               = 28
 weight                   = 900
-alpha                    = 0.10
+alpha                    = 0.30
 
 [status]
 # Spacing between the left ear's status lights (and its top level's
