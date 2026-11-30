@@ -67,6 +67,7 @@ Item {
   // own size and colour.
   readonly property int primaryText: num("primary.text-size", 26)
   readonly property int primaryGlyph: num("primary.glyph-size", 28)
+  readonly property int primaryFallbackGlyph: num("primary.fallback-size", 28)
   readonly property int primaryWeight: num("primary.weight", 400)
   readonly property real primaryAlpha: num("primary.alpha", 1)
   readonly property int notchWidth: num("notch.width", 190)
@@ -205,7 +206,8 @@ Item {
   // derive it from the current conditions, which fall back to wttr.in.
   // The island's own icon set (WeatherIcons.js): a condition key from the
   // same current reading the stock icon uses.
-  readonly property string weatherIcon: weatherData ? WeatherIcons.key(weatherData.current) : ""
+  property string weatherOverride: ""
+  readonly property string weatherIcon: weatherOverride !== "" ? weatherOverride : (weatherData ? WeatherIcons.key(weatherData.current) : "")
   Staleness {
     id: weatherStaleness
     intervalMs: (root.weatherData ? root.weatherData.refreshMinutes : 15) * 60000
@@ -291,6 +293,7 @@ Item {
   ShellIpc {
     target: "jimmy.bar"
     function refreshWeather(): void { if (root.weatherData && root.weatherData.refresh) root.weatherData.refresh() }
+    function setWeatherIcon(key: string): string { root.weatherOverride = key || ""; return root.weatherIcon }
     function toggle(id: string): bool { return root.toggleBarWidget(id) }
     // Super+Ctrl+Q: the quick-toggles pop-out, from the keyboard.
     function quick(): void { if (root.quickOpen && root.quickKeyboard) root.closeQuick(); else root.openQuick(true) }
@@ -876,15 +879,15 @@ Item {
           // Weather, icon only. Fresh / stale (dim) / offline (dim + mark).
           Item {
             anchors.verticalCenter: parent.verticalCenter
-            // Optical: the condition glyphs sit low at primary.glyph-size.
-            anchors.verticalCenterOffset: -2
+            // Optical: the 24px filled glyphs sit low; the full-canvas Figma SVGs are centred.
+            anchors.verticalCenterOffset: weatherGlyph.svg === "" ? -2 : 0
             implicitWidth: weatherGlyph.width + (offlineMark.visible ? offlineMark.implicitWidth : 0)
             implicitHeight: weatherGlyph.height
             visible: root.weatherIcon !== ""
             WeatherIcon {
               id: weatherGlyph
               key: root.weatherIcon
-              size: root.primaryGlyph
+              size: svg === "" ? root.primaryFallbackGlyph : root.primaryGlyph
               color: root.quiet
               opacity: weatherStaleness.state === "fresh" ? 1 : 0.5
             }

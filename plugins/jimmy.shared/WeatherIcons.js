@@ -23,6 +23,19 @@ var paths = {
   "cloud-lightning": "M7.43 8.89 L7.19 9.09 L6.52 9.3 L6.07 9.52 L5.28 10.13 L4.82 10.69 L4.57 11.13 L4.31 11.81 L4.21 12.31 L4.19 13.03 L4.25 13.54 L4.46 14.23 L4.69 14.69 L5.11 15.27 L5.47 15.63 L6.06 16.05 L6.5 16.27 L7.21 16.49 L7.8 16.56 L7.88 16.18 L8.02 15.91 L12.62 9.41 L12.98 9.07 L13.44 8.91 L15.31 8.94 L15.6 9.06 L15.85 9.25 L16.11 9.64 L16.19 9.94 L16.16 10.4 L14.79 13.8 L16.3 13.84 L16.72 14.04 L17.02 14.37 L17.2 14.95 L17.13 15.41 L16.38 16.56 L17.83 16.5 L18.28 16.38 L18.89 16.1 L19.29 15.84 L19.77 15.38 L20.06 15.0 L20.38 14.41 L20.62 13.53 L20.64 12.83 L20.47 11.95 L20.17 11.31 L19.77 10.76 L19.27 10.29 L18.71 9.94 L17.96 9.65 L17.8 9.51 L17.69 9.32 L17.53 8.43 L17.32 7.79 L17.02 7.19 L16.64 6.63 L16.2 6.12 L15.7 5.67 L15.14 5.3 L14.53 5.0 L13.55 4.7 L12.88 4.61 L12.22 4.61 L11.21 4.78 L10.59 4.99 L9.98 5.29 L9.15 5.89 L8.68 6.35 L8.27 6.89 L7.8 7.78ZM9.0 16.6 L12.0 16.6 L10.8 22.6 L16.0 15.0 L13.0 15.0 L15.0 10.1 L13.6 10.1Z"
 }
 
+// First three Figma "Weather Glassmorphism" SVGs (sunny, cloudy, cloudy-rainy),
+// preserving sRGB gradients as drawn. Everything else falls back to `paths`.
+var svgs = {
+  "sun": "weather-icons/sunny.svg",
+  "cloud": "weather-icons/cloudy.svg",
+  "cloud-rain": "weather-icons/cloudy-rainy.svg",
+  "cloud-rain-wind": "weather-icons/cloudy-rainy.svg"
+}
+
+function svgFor(k) {
+  return svgs[k] || ""
+}
+
 // The condition for the stock widget's current reading: Open-Meteo WMO code
 // with its day flag when present, else wttr.in's code (the same two sources,
 // in the same order, as the stock Model.currentIcon). Every code the stock

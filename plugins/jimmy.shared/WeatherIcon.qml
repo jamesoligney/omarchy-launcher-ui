@@ -10,9 +10,20 @@ Item {
   property string key: ""
   property int size: 20
   property color color: "white"
+  readonly property string svg: WeatherIcons.svgFor(key)
   width: size
   height: size
+  Image {
+    visible: icon.svg !== ""
+    anchors.fill: parent
+    source: icon.svg !== "" ? Qt.resolvedUrl(icon.svg) : ""
+    sourceSize: Qt.size(icon.size * 2, icon.size * 2)
+    fillMode: Image.PreserveAspectFit
+    smooth: true
+    mipmap: true
+  }
   Shape {
+    visible: icon.svg === ""
     width: 24
     height: 24
     scale: icon.size / 24

@@ -114,9 +114,11 @@ widget-spacing           = 0
 [primary]
 # The right ear's primaries (time, battery %, weather), larger than the rest.
 # 2026-11-30: time and battery at 40px SF Compact Display Black at 30% opacity,
-# no outline.
+# no outline. Weather icon increased to 72px (Figma SVGs have ~30% filter margin)
+# and custom 24px fallback glyphs stay at fallback-size (28).
 text-size                = 40
-glyph-size               = 28
+glyph-size               = 72
+fallback-size            = 28
 weight                   = 900
 alpha                    = 0.30
 
