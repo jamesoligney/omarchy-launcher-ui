@@ -165,15 +165,16 @@ Item {
       // Under the whole right island (main + status), live (BarLayout).
       x: Math.round(BarLayout.right(ears.rightCenter) - width / 2)
       // Attached: the toast's top edge is the island's bottom edge.
-      y: Tokens.num(root.tokens, "bar.height", 44) - Tokens.num(root.tokens, "island.gap", 3) + Tokens.num(root.tokens, "toast.gap", 0)
+      y: BarLayout.hang(Tokens.num(root.tokens, "bar.height", 44) - Tokens.num(root.tokens, "island.gap", 3) + Tokens.num(root.tokens, "toast.gap", 0),
+        height, panel.height, Tokens.num(root.tokens, "toast.gap", 0))
       color: Util.alpha(Commons.Color.background, Tokens.num(root.tokens, "launcher.panel-background-alpha", 0.70))
       borderSpec: Border.surfaceSpec("launcher", "panel-border", Util.alpha(Commons.Color.accent, Tokens.num(root.tokens, "launcher.panel-border-alpha", 0.16)), 1)
       radius: Tokens.num(root.tokens, "island.radius", 9)
       IslandGlow {}
-      // Grows out of the island above it.
+      // Grows out of the island it hangs from.
       transform: Scale {
         origin.x: card.width / 2
-        origin.y: 0
+        origin.y: BarLayout.bottom ? card.height : 0
         xScale: motion.xScale
         yScale: motion.yScale
       }

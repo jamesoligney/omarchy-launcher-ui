@@ -11,8 +11,8 @@
 -- the module does not own.
 -- Change the size here, in one place. 1100x619 is measured from the Zen
 -- window James sized by hand (Stage 20). Centred on the usable area (above
--- it the 75px top bar, Top bar v1), it lands at (314, 286) (it was (330,
--- 273) with the 48px bar and the left strip).
+-- the 56px bottom bar, 2026-11-30), it lands at about (314, 221) (it was
+-- (314, 286) under the 75px top bar).
 o.float_default = { width = 1100, height = 619 }
 
 local size = { o.float_default.width, o.float_default.height }

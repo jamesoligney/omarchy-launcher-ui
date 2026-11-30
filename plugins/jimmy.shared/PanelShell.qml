@@ -75,7 +75,7 @@ PanelWindow {
     width: shell.contentWidth + 2 * shell.pad
     height: shell.contentHeight + 2 * shell.pad
     x: Math.round((shell.anchor === "left" ? BarLayout.left(shell.ears.leftCenter) : BarLayout.right(shell.ears.rightCenter)) - width / 2)
-    y: shell.islandBottom
+    y: BarLayout.hang(shell.islandBottom, height, shell.height, 0)
     radius: Tokens.num(shell.tokens, "island.radius", 9)
     color: Util.alpha(Commons.Color.background, Tokens.num(shell.tokens, "launcher.panel-background-alpha", 0.70))
     border.width: 1
@@ -83,7 +83,7 @@ PanelWindow {
     IslandGlow {}
     transform: Scale {
       origin.x: card.width / 2
-      origin.y: 0
+      origin.y: BarLayout.bottom ? card.height : 0
       xScale: motion.xScale
       yScale: motion.yScale
     }

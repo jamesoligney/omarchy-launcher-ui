@@ -16,8 +16,10 @@ import "../jimmy.shared/BarGeometry.js" as BarGeometry
 import "../jimmy.shared/WeatherIcons.js" as WeatherIcons
 import "/usr/share/omarchy/shell/plugins/panels/network/Model.js" as NetworkModel
 
-// Top bar: a 75px band across the top (bar.height) with no background or
-// border of its own (2026-11-30): just its elements over the wallpaper.
+// The bar: a band across the bottom of the screen (bar.height, 2026-11-30)
+// with no background or border of its own, just its elements over the
+// wallpaper: three islands on one level, the left ear, the workspaces in
+// the centre and the right ear.
 // Left ear, an island at island.left-padding (30), two levels, both
 // left-justified (Top bar v6): the focused app's title on top; below, tight,
 // every other bar widget the layout configures (shown, not curated), then
@@ -41,7 +43,7 @@ Item {
   // Read back by the shell and other plugins.
   readonly property int barSize: barHeight
   property bool barHidden: false
-  readonly property string position: "top"
+  readonly property string position: "bottom"
   readonly property var screenBarSizes: ({})
 
   // ---------------------------------------------------------------- tokens
@@ -392,7 +394,7 @@ Item {
       pluginId: id,
       moduleName: id,
       shell: root.shell ? root.shell.pluginShellForBarEntry(root.manifest ? root.manifest.id : "jimmy.bar", id) : null,
-      position: "top",
+      position: root.position,
       vertical: false,
       _requestPopout: function(owner) {
         if (root.activePopout && root.activePopout !== owner && typeof root.activePopout.close === "function")
@@ -485,7 +487,9 @@ Item {
     property int line: root.islandHeight
     visible: root.showHints && root.leaderActive && text !== ""
     anchors.horizontalCenter: parent.horizontalCenter
-    y: Math.round((line + parent.height) / 2 - height / 2 + root.hintNudge)
+    // At the bottom of the screen there is nothing below the bar, so the
+    // letter sits just inside the line's bottom edge, under its element.
+    y: Math.round((line + parent.height) / 2 - height + root.hintNudge)
     z: 10
     color: root.accent
     font.family: root.fontFamily
@@ -614,19 +618,17 @@ Item {
         onTriggered: screenScope.hidden = screenScope.underFullscreen
       }
 
-      // Hyprland places a top-anchored layer below the monitor's own reserve
-      // (the notch rows from hypr/monitors.lua). The islands sit in those rows,
-      // so they ignore reserved space, and this invisible, click-through strip
-      // reserves the rest of bar.height. monitors.lua stays the same whichever
-      // bar is active.
+      // The bar sits on the bottom edge (2026-11-30). This invisible,
+      // click-through strip reserves its depth, bar.height, so windows end
+      // above it; the bar itself ignores reserved space.
       PanelWindow {
         screen: screenScope.modelData
-        anchors { top: true; left: true; right: true }
+        anchors { bottom: true; left: true; right: true }
         implicitHeight: 1
         color: "transparent"
         mask: Region {}
         exclusionMode: ExclusionMode.Normal
-        exclusiveZone: Math.max(0, root.barHeight - (screenScope.notched ? root.notchHeight : 0))
+        exclusiveZone: root.barHeight
         WlrLayershell.namespace: "jimmy-bar-reserve"
         WlrLayershell.layer: WlrLayer.Bottom
       }
@@ -635,13 +637,12 @@ Item {
         id: window
         screen: screenScope.modelData
         visible: !screenScope.hidden
-        readonly property var ears: BarGeometry.ears(width, screenScope.notched, root.tokens)
+        // No notch at the bottom: the ears are the screen's two halves.
+        readonly property var ears: BarGeometry.ears(width, false, root.tokens)
         readonly property var monitor: screenScope.monitor
 
-        anchors { top: true; left: true; right: true }
-        // Taller than the bar by the leader letters' overhang below it; the
-        // input region stays the bar itself.
-        implicitHeight: root.barHeight + (root.showHints ? root.hintSize : 0)
+        anchors { bottom: true; left: true; right: true }
+        implicitHeight: root.barHeight
         mask: Region { item: barInput }
         Item { id: barInput; width: window.width; height: root.barHeight }
         color: "transparent"
@@ -684,15 +685,15 @@ Item {
 
 
 
-        // ------------------------------------------- workspaces, under the notch
-        // Occupied + active workspaces (accent when active), centred under the
-        // cut-out in the band from the notch's bottom to the bar's (Top bar
-        // v6). Click one to go to it; leader Super+D then 1-9 also works.
+        // --------------------------------------------- workspaces, centre
+        // Occupied + active workspaces (accent when active), centred on the
+        // screen, on the same level as the ears. Click one to go to it;
+        // leader Super+D then 1-9 also works.
         Island {
           id: workspaceIsland
           x: Math.round((window.width - width) / 2)
-          y: screenScope.notched ? root.notchHeight : root.islandGap
-          height: root.barHeight - y
+          y: root.islandGap
+          height: root.islandHeight
           padding: 0
           Row {
             id: workspaceRow
@@ -921,6 +922,10 @@ Item {
         // and cards that hang from them (jimmy.shared/BarLayout).
         Binding { target: BarLayout; property: "rightCenter"; value: rightIsland.x + rightIsland.width / 2 }
         Binding { target: BarLayout; property: "leftCenter"; value: window.ears.leftCenter }
+        // Where the bar is, so what hangs from it grows the right way.
+        Binding { target: BarLayout; property: "bottom"; value: true }
+        Binding { target: BarLayout; property: "depth"; value: root.barHeight }
+        Binding { target: BarLayout; property: "inset"; value: root.islandGap }
         Binding {
           target: root
           property: "band"

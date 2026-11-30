@@ -1550,7 +1550,7 @@ Item {
         visible: surface.showingNotifications
         // Under the whole right island (main + status), live (BarLayout).
         x: Math.round(BarLayout.right(surface.ears.rightCenter) - service.notificationWidth / 2 - motionInset)
-        y: surface.islandBottom
+        y: BarLayout.hang(surface.islandBottom, height, surface.height, Tokens.num(surface.tokens, "toast.gap", 0))
         // Room for the arrival's scale animation, and the gap from the edge.
         readonly property int motionInset: Style.spacing.sm
         width: service.notificationWidth + motionInset + surface.margins.right
@@ -1564,7 +1564,7 @@ Item {
           height: service.deckHeight
           transform: Scale {
             origin.x: deck.width / 2
-            origin.y: 0
+            origin.y: BarLayout.bottom ? deck.height : 0
             xScale: deckMotion.xScale
             yScale: deckMotion.yScale
           }

@@ -136,16 +136,17 @@ Item {
       readonly property var ears: BarGeometry.ears(panel.width, panel.screen ? String(panel.screen.name).indexOf("eDP") === 0 : true, tokens)
       // Under the whole right island (main + status), live (BarLayout).
       x: Math.round(BarLayout.right(ears.rightCenter) - width / 2)
-      y: Tokens.num(tokens, "bar.height", 44) - Tokens.num(tokens, "island.gap", 3) + Tokens.num(tokens, "toast.gap", 0)
+      y: BarLayout.hang(Tokens.num(tokens, "bar.height", 44) - Tokens.num(tokens, "island.gap", 3) + Tokens.num(tokens, "toast.gap", 0),
+        height, panel.height, Tokens.num(tokens, "toast.gap", 0))
       radius: Tokens.num(tokens, "island.radius", 9)
       color: Util.alpha(Commons.Color.background, Tokens.num(tokens, "launcher.panel-background-alpha", 0.70))
       borderSpec: Border.surfaceSpec("launcher", "panel-border", Util.alpha(Commons.Color.accent, Tokens.num(tokens, "launcher.panel-border-alpha", 0.16)), 1)
       padding: root.contentMargin
       IslandGlow {}
-      transformOrigin: Item.Top
+      transformOrigin: BarLayout.bottom ? Item.Bottom : Item.Top
       transform: Scale {
         origin.x: card.width / 2
-        origin.y: 0
+        origin.y: BarLayout.bottom ? card.height : 0
         xScale: motion.xScale
         yScale: motion.yScale
       }

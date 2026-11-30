@@ -10,6 +10,16 @@ import QtQuick
 QtObject {
   property real rightCenter: -1
   property real leftCenter: -1
+  // The bar's edge: bottom (true) or top, its depth and its islands' inset.
+  // Anything hanging from it sits on the bar's inner edge and grows away
+  // from it: down from a top bar, up from a bottom one.
+  property bool bottom: false
+  property real depth: 0
+  property real inset: 0
+
+  // y for an item of height h on a surface of height sh, hanging from the
+  // bar; top is the y it would take under a top bar, gap its gap from the bar.
+  function hang(top, h, sh, gap) { return bottom ? sh - depth + inset - (gap || 0) - h : top }
 
   function right(fallback) { return rightCenter >= 0 ? rightCenter : fallback }
   function left(fallback) { return leftCenter >= 0 ? leftCenter : fallback }
