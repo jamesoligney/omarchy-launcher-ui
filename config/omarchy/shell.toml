@@ -81,6 +81,8 @@ padding-x                = 36
 spacing                  = 38
 # Top bar v2: the left island's padding from the screen edge and the notch.
 left-padding             = 30
+# The left ear's single row, scaled as one (2026-11-30: "ever so slightly").
+left-scale               = 1.12
 # Faint static accent glow around every island-language outline (islands,
 # toasts, notifications, attached panels): alpha 0 turns it off; blur px.
 glow-alpha               = 0.32

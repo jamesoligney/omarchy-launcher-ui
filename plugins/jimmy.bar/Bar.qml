@@ -72,6 +72,9 @@ Item {
   readonly property int notchWidth: num("notch.width", 190)
   // The left island's padding from the screen edge and from the notch.
   readonly property int leftPadding: num("island.left-padding", 30)
+  // The left ear's single row runs a little larger than its widgets' own
+  // size (island.left-scale), scaled as one so its spacing stays in step.
+  readonly property real leftScale: num("island.left-scale", 1.2)
   // The second level: the gap between its groups and lights, and between
   // stock widgets (their slots carry their own padding).
   readonly property int bandSpacing: num("band.spacing", 10)
@@ -124,7 +127,6 @@ Item {
   readonly property color lowTone: Qt.tint(root.accent, Util.alpha(root.urgent, num("battery.low-mix", 0.45)))
 
   // The focused window's full title (a browser's is the page title).
-  readonly property string windowTitle: ToplevelManager.activeToplevel ? (ToplevelManager.activeToplevel.title || "") : ""
 
   // First-party services open to bar plugins.
   readonly property var idleService: shell ? shell.firstPartyServiceFor("omarchy.idle") : null
@@ -680,24 +682,6 @@ Item {
 
 
 
-        // ------------------------------------------------------- left ear
-        // The focused window's title, left-justified at island.left-padding.
-        // Elides in the island, never wraps.
-        Island {
-          id: leftIsland
-          x: root.leftPadding
-          height: root.levelHeight
-          padding: 0
-          gap: root.statusSpacing
-          maxWidth: 2 * window.ears.leftCenter - 2 * root.leftPadding
-          Label {
-            visible: root.windowTitle !== ""
-            width: Math.min(implicitWidth, leftIsland.maxWidth)
-            elide: Text.ElideRight
-            text: root.windowTitle
-            color: root.ink
-          }
-        }
 
 
         // ------------------------------------------- workspaces, under the notch
@@ -813,17 +797,18 @@ Item {
 
         }
 
-        // -------------------------------------------- left ear, lower level
-        // Everything else the bar has (inventoryIds, each widget drawing
-        // itself at the level's height), then Wi-Fi, Bluetooth, mic, agents:
-        // one tight row, left-justified at island.left-padding, under the
-        // title. Not trimmed to fit: if it is wider than the island it says
-        // so (status: band) and runs toward the notch.
+        // ------------------------------------------------------- left ear
+        // One tier (2026-11-30): everything else the bar has (inventoryIds,
+        // each widget drawing itself at the level's height), then Wi-Fi,
+        // Bluetooth, mic, agents and the quick tiles, in one tight row
+        // centred in the left ear and scaled by island.left-scale. Not
+        // trimmed to fit: status: band reports its width against the ear.
         Island {
           id: statusIsland
-          x: root.leftPadding
-          y: root.islandGap + root.levelHeight
-          height: root.levelHeight
+          x: Math.round(window.ears.leftCenter - width / 2)
+          y: root.islandGap
+          height: root.islandHeight
+          scale: root.leftScale
           padding: 0
           gap: root.bandSpacing
           Hosts {
@@ -939,7 +924,7 @@ Item {
         Binding {
           target: root
           property: "band"
-          value: ({ width: Math.round(statusIsland.width),
+          value: ({ width: Math.round(statusIsland.width * root.leftScale),
             room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding) })
         }
 
