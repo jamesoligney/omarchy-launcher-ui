@@ -128,6 +128,14 @@ Panel {
   property int forecastRetries: 0
   property int dailyForecastRetries: 0
 
+  // Every fetch goes through curl with an honest User-Agent: Open-Meteo
+  // answers 403 to curl's default one (2026-11-30), which left the bar with
+  // no condition at all while wttr.in was down.
+  readonly property string userAgent: "jimmy.weather/1.0 (Omarchy shell)"
+  function curl(seconds, url) {
+    return ["curl", "-fsS", "-A", userAgent, "--max-time", String(seconds), url]
+  }
+
   // Click-to-edit state for the location label.
   property bool editingLocation: false
   property bool savingLocation: false
@@ -211,7 +219,7 @@ Panel {
       + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
       + "&forecast_days=4"
       + "&timezone=auto"
-    dailyForecastProc.command = ["curl", "-fsS", "--max-time", "5", url]
+    dailyForecastProc.command = curl(5, url)
     dailyForecastProc.running = true
   }
 
@@ -311,8 +319,8 @@ Panel {
 
   function startGeocode() {
     geocodeActiveQuery = geocodePendingQuery
-    geocodeProc.command = ["curl", "-fsS", "--max-time", "5",
-      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + "&count=5&language=en&format=json"]
+    geocodeProc.command = curl(5,
+      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + "&count=5&language=en&format=json")
     geocodeProc.running = true
   }
 
@@ -370,7 +378,7 @@ Panel {
 
   Process {
     id: forecastProc
-    command: ["curl", "-fsS", "--max-time", "10", "https://wttr.in/" + root.locationQuery + "?format=j1"]
+    command: root.curl(10, "https://wttr.in/" + root.locationQuery + "?format=j1")
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -403,7 +411,7 @@ Panel {
   // wttr.in can be slow or flaky, especially for a location it hasn't
   // cached yet. Retry a few times before leaving it to the refresh timer.
   function scheduleForecastRetry() {
-    if (forecastRetries >= 3) return
+    if (forecastRetries >= 3) { scheduleBackoff(); return }
     forecastRetries++
     forecastRetryTimer.restart()
   }
@@ -418,7 +426,7 @@ Panel {
   // bar icon, so a dropped response (e.g. waking before the network is back)
   // must retry rather than wait out the refresh timer with a stale icon.
   function scheduleDailyForecastRetry() {
-    if (dailyForecastRetries >= 3) return
+    if (dailyForecastRetries >= 3) { scheduleBackoff(); return }
     dailyForecastRetries++
     dailyForecastRetryTimer.restart()
   }
@@ -427,6 +435,23 @@ Panel {
     id: dailyForecastRetryTimer
     interval: 2500
     onTriggered: root.refreshDailyForecast(null)
+  }
+
+  // Both sources failed their quick retries and there is still no condition
+  // (the shell started before the network, or a source is down): try the
+  // whole refresh again after 1, 2 and 4 minutes rather than waiting out the
+  // 15-minute timer. Any success ends it; the normal interval is unchanged.
+  property int backoffStep: 0
+  function scheduleBackoff() {
+    if (root.current || backoffTimer.running || backoffStep >= 3) return
+    backoffTimer.interval = 60000 * Math.pow(2, backoffStep)
+    backoffStep++
+    backoffTimer.start()
+  }
+  onCurrentChanged: if (current) { backoffStep = 0; backoffTimer.stop() }
+  Timer {
+    id: backoffTimer
+    onTriggered: root.refresh()
   }
 
   Process {
@@ -496,7 +521,7 @@ Panel {
   // this network, in weather.json's shape.
   Process {
     id: locationProc
-    command: ["curl", "-fsS", "--max-time", "4", "https://geo.omarchy.org/"]
+    command: root.curl(4, "https://geo.omarchy.org/")
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {

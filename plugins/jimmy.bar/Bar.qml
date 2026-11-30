@@ -211,8 +211,9 @@ Item {
   Staleness {
     id: weatherStaleness
     intervalMs: (root.weatherData ? root.weatherData.refreshMinutes : 15) * 60000
-    // Offline only when the primary source (wttr.in) is failing too.
-    failing: !!root.weatherData && root.weatherData.forecastRetries > 0
+    // Offline only when both sources (wttr.in and Open-Meteo) are failing:
+    // either one alone still gives a current condition.
+    failing: !!root.weatherData && root.weatherData.forecastRetries > 0 && root.weatherData.dailyForecastRetries > 0
   }
   Connections {
     target: root.weatherData
