@@ -69,8 +69,6 @@ Item {
   readonly property int primaryGlyph: num("primary.glyph-size", 28)
   readonly property int primaryWeight: num("primary.weight", 400)
   readonly property real primaryAlpha: num("primary.alpha", 1)
-  // A 1px outline on the time and battery glyphs, so the faint fill reads.
-  readonly property real outlineAlpha: num("primary.outline-alpha", 0.5)
   readonly property int notchWidth: num("notch.width", 190)
   // The ears' inner bottom corners (Top bar v7): about the windows' rounding.
   readonly property int innerRadius: num("bar.inner-radius", 16)
@@ -104,19 +102,12 @@ Item {
 
   // Same glass as the launcher and pickers ([launcher] tokens).
   readonly property color islandColor: Util.alpha(Commons.Color.background, num("launcher.panel-background-alpha", 0.70))
-  // Dark glass ears, both sides (2026-11-30). Black lifted toward the theme's
-  // foreground (bar.glass-lift) at bar.glass-alpha, with a light catch at the
-  // top (bar.glass-highlight), so the glass reads even over a dark wallpaper
-  // with nothing behind it to blur.
+  // Dark glass ears, both sides (2026-11-30): black at bar.glass-alpha, with
+  // a static 1px theme-accent border (bar.border-alpha) on the bottom and
+  // inside edges only, so the top and outside run on past the screen.
   readonly property real glassAlpha: num("bar.glass-alpha", 0.5)
-  readonly property real glassLift: num("bar.glass-lift", 0.08)
-  readonly property real glassHighlight: num("bar.glass-highlight", 0.18)
-  readonly property color earColor: Util.alpha(
-    Qt.tint(Qt.rgba(0, 0, 0, 1), Util.alpha(Commons.Color.foreground, glassLift)), glassAlpha)
+  readonly property color earColor: Qt.rgba(0, 0, 0, glassAlpha)
   readonly property color barColor: earColor
-  // The ears' 1px accent border shimmers like the active window's border
-  // (border-fx: shimmer_hz 0.45): a light band sweeping along it.
-  readonly property real shimmerHz: num("bar.shimmer-hz", 0.45)
   readonly property real borderAlpha: num("bar.border-alpha", 0.55)
   readonly property color ink: Commons.Color.foreground
   readonly property color quiet: Util.alpha(Commons.Color.foreground, quietAlpha)
@@ -749,11 +740,11 @@ Item {
           width: window.width
           height: root.barHeight
           property color color: root.earColor
-          property color light: Util.alpha(Commons.Color.foreground, root.glassHighlight)
+          property color edge: Util.alpha(root.accent, root.borderAlpha)
           property int notchW: screenScope.notched ? root.notchWidth : 0
           property int notchH: screenScope.notched ? root.notchHeight : 0
           onColorChanged: requestPaint()
-          onLightChanged: requestPaint()
+          onEdgeChanged: requestPaint()
           onNotchWChanged: requestPaint()
           onWidthChanged: requestPaint()
           function ear(ctx, outer, inner, h, r, ri) {
@@ -763,64 +754,31 @@ Item {
             ctx.quadraticCurveTo(inner, h, inner - d * ri, h); ctx.lineTo(outer + d * r, h)
             ctx.quadraticCurveTo(outer, h, outer, h - r); ctx.closePath()
           }
-          function ears(ctx, inset) {
-            var w = width, h = height, x0 = Math.round((w - notchW) / 2), x1 = x0 + notchW
-            ctx.beginPath()
-            ear(ctx, inset, x0 - inset, h - inset, root.islandRadius, root.innerRadius)
-            ear(ctx, w - inset, x1 + inset, h - inset, root.islandRadius, root.innerRadius)
+          // The ear's bottom and inside edges as one open line, inset half a
+          // pixel so the 1px stroke lands on whole pixels.
+          function edgeLine(ctx, outer, inner, h, r, ri) {
+            var d = inner > outer ? 1 : -1
+            ctx.moveTo(inner, 0); ctx.lineTo(inner, h - ri)
+            ctx.quadraticCurveTo(inner, h, inner - d * ri, h); ctx.lineTo(outer + d * r, h)
           }
           onPaint: {
-            var ctx = getContext("2d"), h = height
-            ctx.clearRect(0, 0, width, h)
-            ears(ctx, 0)
+            var ctx = getContext("2d"), w = width, h = height
+            var x0 = Math.round((w - notchW) / 2), x1 = x0 + notchW
+            ctx.clearRect(0, 0, w, h)
+            ctx.beginPath()
+            ear(ctx, 0, x0, h, root.islandRadius, root.innerRadius)
+            ear(ctx, w, x1, h, root.islandRadius, root.innerRadius)
             ctx.fillStyle = Qt.rgba(color.r, color.g, color.b, color.a)
             ctx.fill()
-            // The light catch: brightest at the top edge, gone by mid-height.
-            var catchLight = ctx.createLinearGradient(0, 0, 0, h * 0.55)
-            catchLight.addColorStop(0, Qt.rgba(light.r, light.g, light.b, light.a))
-            catchLight.addColorStop(1, Qt.rgba(light.r, light.g, light.b, 0))
-            ctx.fillStyle = catchLight
-            ctx.fill()
-          }
-        }
-
-        // The ears' shimmering accent border: 1px, the theme accent at
-        // bar.border-alpha, with a brighter band sweeping across and back at
-        // bar.shimmer-hz. Repaints on a 30fps tick only while the bar shows.
-        Canvas {
-          id: shine
-          z: -1
-          width: window.width
-          height: root.barHeight
-          property real phase: 0
-          property color accent: root.accent
-          onPhaseChanged: requestPaint()
-          onAccentChanged: requestPaint()
-          Timer {
-            interval: 33
-            repeat: true
-            running: window.visible && root.shimmerHz > 0
-            onTriggered: shine.phase = (shine.phase + root.shimmerHz * interval / 1000) % 1
-          }
-          onPaint: {
-            var ctx = getContext("2d"), w = width, a = accent
-            ctx.clearRect(0, 0, w, height)
-            fill.ears(ctx, 0.5)
-            var band = 0.5 + 0.5 * Math.sin(2 * Math.PI * phase)
-            var bright = Qt.lighter(a, 1.6)
-            var g = ctx.createLinearGradient(0, 0, w, 0)
-            var base = "rgba(" + Math.round(a.r * 255) + "," + Math.round(a.g * 255) + "," + Math.round(a.b * 255) + "," + root.borderAlpha + ")"
-            var peak = "rgba(" + Math.round(bright.r * 255) + "," + Math.round(bright.g * 255) + "," + Math.round(bright.b * 255) + ",1)"
-            g.addColorStop(0, base)
-            g.addColorStop(Math.max(0.001, band - 0.12), base)
-            g.addColorStop(band, peak)
-            g.addColorStop(Math.min(0.999, band + 0.12), base)
-            g.addColorStop(1, base)
-            ctx.strokeStyle = g
+            ctx.beginPath()
+            edgeLine(ctx, 0, x0 - 0.5, h - 0.5, root.islandRadius, root.innerRadius)
+            edgeLine(ctx, w, x1 + 0.5, h - 0.5, root.islandRadius, root.innerRadius)
+            ctx.strokeStyle = Qt.rgba(edge.r, edge.g, edge.b, edge.a)
             ctx.lineWidth = 1
             ctx.stroke()
           }
         }
+
 
 
         // ------------------------------------------------------- left ear
@@ -893,8 +851,6 @@ Item {
             font.pixelSize: root.primaryText
             font.weight: root.primaryWeight
             color: Util.alpha(root.ink, root.primaryAlpha)
-            style: Text.Outline
-            styleColor: Util.alpha(root.ink, root.outlineAlpha)
             text: root.clockText(clock.date)
             Tap { target: "omarchy.clock" }
             Hint { text: "C" }
@@ -912,8 +868,6 @@ Item {
               : root.batteryPercent <= root.batteryLow ? root.lowTone
               : root.ink
             color: Util.alpha(tone, root.primaryAlpha)
-            style: Text.Outline
-            styleColor: Util.alpha(tone, root.outlineAlpha)
             Tap { target: "omarchy.power" }
             Hint { text: "B" }
             Sparks { running: root.charging && window.visible; onFired: { root.sparks++; root.sparkSides = sides } }
