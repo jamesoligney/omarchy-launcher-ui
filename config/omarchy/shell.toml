@@ -6,9 +6,8 @@ size-horizontal = 32
 # Top bar v1: the bar's depth and the total top reserve (notch.height
 # included). Windows start below it.
 height                   = 75
-# The bar's fill: the launcher glass with the theme accent mixed in, enough
-# to see the bar and the notch cut out of it.
-tint                     = 0.22
+# Neutral glass ears: no accent tint in the ear fill.
+tint                     = 0.0
 # Top bar v7: the ears' inner bottom corners, curving back from the notch.
 inner-radius             = 16
 # The centre's fade: black to the notch's bottom (y 32), eased to clear here.

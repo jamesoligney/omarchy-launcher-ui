@@ -102,11 +102,11 @@ Item {
 
   // Same glass as the launcher and pickers ([launcher] tokens).
   readonly property color islandColor: Util.alpha(Commons.Color.background, num("launcher.panel-background-alpha", 0.70))
-  // The bar: that glass with the theme accent mixed in (bar.tint), so the bar
-  // and the notch cut out of it read against any wallpaper.
-  readonly property color barColor: Util.alpha(
-    Qt.tint(Commons.Color.background, Util.alpha(Commons.Color.accent, num("bar.tint", 0.22))),
-    num("launcher.panel-background-alpha", 0.70))
+  readonly property real glassAlpha: num("launcher.panel-background-alpha", 0.70)
+  // Neutral glass ears: no accent tint. Left ear glassy white, right ear glassy black.
+  readonly property color leftEarColor: Qt.rgba(1, 1, 1, glassAlpha)
+  readonly property color rightEarColor: Qt.rgba(0, 0, 0, glassAlpha)
+  readonly property color barColor: rightEarColor
   readonly property color ink: Commons.Color.foreground
   readonly property color quiet: Util.alpha(Commons.Color.foreground, quietAlpha)
   readonly property color accent: Commons.Color.accent
@@ -737,10 +737,12 @@ Item {
           z: -1
           width: window.width
           height: root.barHeight
-          property color color: root.barColor
+          property color leftColor: root.leftEarColor
+          property color rightColor: root.rightEarColor
           property int notchW: screenScope.notched ? root.notchWidth : 0
           property int notchH: screenScope.notched ? root.notchHeight : 0
-          onColorChanged: requestPaint()
+          onLeftColorChanged: requestPaint()
+          onRightColorChanged: requestPaint()
           onNotchWChanged: requestPaint()
           onWidthChanged: requestPaint()
           function ear(ctx, outer, inner, h, r, ri) {
@@ -754,10 +756,17 @@ Item {
             var ctx = getContext("2d"), w = width, h = height
             var x0 = Math.round((w - notchW) / 2), x1 = x0 + notchW
             ctx.clearRect(0, 0, w, h)
+
+            // Left ear: glassy white
             ctx.beginPath()
             ear(ctx, 0, x0, h, root.islandRadius, root.innerRadius)
+            ctx.fillStyle = Qt.rgba(leftColor.r, leftColor.g, leftColor.b, leftColor.a)
+            ctx.fill()
+
+            // Right ear: glassy black
+            ctx.beginPath()
             ear(ctx, w, x1, h, root.islandRadius, root.innerRadius)
-            ctx.fillStyle = Qt.rgba(color.r, color.g, color.b, color.a)
+            ctx.fillStyle = Qt.rgba(rightColor.r, rightColor.g, rightColor.b, rightColor.a)
             ctx.fill()
           }
         }
