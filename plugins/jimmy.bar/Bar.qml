@@ -305,7 +305,8 @@ Item {
           peaks: Object.keys(root.agentRecords).map(function(id) { return id + " " + root.peakOf(root.agentRecords[id]) }) },
         leader: root.leaderActive,
         silenced: root.silenced,
-        quick: { open: root.quickOpen, keyboard: root.quickKeyboard, index: root.quickIndex, hovered: root.quickHovered },
+        quick: { open: root.quickOpen, keyboard: root.quickKeyboard, index: root.quickIndex, key: root.quickCurrentKey,
+          items: root.qItems.map(function(it) { return it.key }) },
         band: root.band,
         inventory: root.inventoryIds.map(function(id) { return id + " " + (root.hosts[id] ? Math.round(root.hosts[id].implicitWidth) : "not loaded") }),
         adopted: adopter.adoptedIds,
@@ -324,7 +325,8 @@ Item {
   // "omarchy.weather", so leader W and `shell toggle omarchy.weather` work.
   readonly property string weatherId: barWidgetRegistry && barWidgetRegistry.widgets["jimmy.weather"] ? "jimmy.weather" : "omarchy.weather"
   // Panels for the status island's lights drop from the status island.
-  readonly property var statusHostIds: ["omarchy.network", "omarchy.bluetooth", "omarchy.microphone", "omarchy.agents"]
+  // Locus is hosted here so its panel is adopted and its stock arc icon is dropped from inventoryIds.
+  readonly property var statusHostIds: ["omarchy.network", "omarchy.bluetooth", "omarchy.microphone", "omarchy.agents", "io.github.cwilliams5.locus"]
   // Shown in the left ear's lower level: every other widget the bar layout
   // (shell.json bar.layout, all sections) configures, in layout order. Only
   // what the bar already draws its own way, and dividers, are left out.
@@ -509,52 +511,66 @@ Item {
     onClicked: root.toggleBarWidget(target)
   }
 
-  // ------------------------------------------------- quick toggles strip
-  // The stock pop-out, in the island language: hovering the time slides the
-  // icons out to the left of the right island, outside it, so the island
-  // never moves. Icons only, grey when off, accent when on; a lit one stays
-  // in the bar beside the island until clicked off.
-  // Q (Super+Ctrl+Q, or Super+D then Q) opens the same strip with focus:
-  // Left/Right, Enter, Esc. The calendar drops below the island, so the two
-  // never meet. Items: the stock list minus passwordless sudo and screen
-  // recording (dropped in the refined brief).
-  readonly property var quickItems: [
-    { key: "reminder", icon: "\udb80\udc20", on: false },
-    { key: "night", icon: "\udb81\udd94", on: false },
-    { key: "silence", icon: "\udb80\udc9b", on: root.silenced },
-    { key: "stay", icon: "\udb80\udd76", on: root.stayAwake }
-  ]
+  // ------------------------------------------------- quick group (Q)
+  // Super+D then Q (or Super+Ctrl+Q): group shortcut for icons touched
+  // occasionally. Navigated with Left/Right arrow keys, Enter to open/toggle,
+  // Esc to close.
+  // Group members:
+  // 1. Inventory icons at the left ear bottom row: audio, Superwhisper,
+  //    Omapop, FX, scratchpad, Matrix Screens, Monitor, Tricky Tiles, Menu
+  // 2. Quick tiles at the end of the row: Stay Awake, Silence, Reminder, Locus
+  // (Excludes icons with their own Super+D letter: N, T, M, A, C, B, 1-9)
+  readonly property var qItems: {
+    var out = []
+    for (var i = 0; i < root.inventoryIds.length; i++) {
+      var id = root.inventoryIds[i]
+      if (root.statusHostIds.indexOf(id) < 0 && root.drawnIds.indexOf(id) < 0) {
+        out.push({ key: id, type: "widget" })
+      }
+    }
+    out.push({ key: "stay", type: "stay" })
+    out.push({ key: "silence", type: "silence" })
+    out.push({ key: "reminder", type: "reminder" })
+    out.push({ key: "locus", type: "locus" })
+    return out
+  }
+  readonly property string quickCurrentKey: (root.quickIndex >= 0 && root.quickIndex < root.qItems.length) ? root.qItems[root.quickIndex].key : ""
+
   property bool quickOpen: false
   property bool quickKeyboard: false
-  property bool hoverTime: false
-  property bool hoverStrip: false
-  readonly property bool quickHovered: hoverTime || hoverStrip
-  onQuickHoveredChanged: quickHoverTimer.restart()
   property int quickIndex: 0
-  readonly property int quickSlideMs: num("quick.slide-ms", 160)
 
-  function runQuick(key) {
-    if (key === "stay") root.toggleStayAwake()
-    else if (key === "silence") root.toggleSilence()
-    else {
+  function runQuick(item) {
+    if (!item) return
+    if (item.type === "stay") {
+      root.toggleStayAwake()
+    } else if (item.type === "silence") {
+      root.toggleSilence()
+    } else if (item.type === "reminder") {
       root.closeQuick()
-      if (key === "reminder") Quickshell.execDetached(["omarchy-shell", "shell", "summon", "jimmy.reminders", "{}"])
-      else if (key === "night") root.toggleBarWidget("io.github.cwilliams5.locus")
+      Quickshell.execDetached(["omarchy-shell", "shell", "summon", "jimmy.reminders", "{}"])
+    } else if (item.type === "locus") {
+      root.closeQuick()
+      root.toggleBarWidget("io.github.cwilliams5.locus")
+    } else if (item.type === "widget") {
+      root.closeQuick()
+      root.toggleBarWidget(item.key)
     }
   }
+
   function openQuick(keyboard) {
     root.quickKeyboard = keyboard
-    root.quickIndex = root.quickItems.length - 1
+    var idx = -1
+    for (var i = 0; i < root.qItems.length; i++) {
+      if (root.qItems[i].key === "stay") { idx = i; break }
+    }
+    root.quickIndex = idx >= 0 ? idx : 0
     root.quickOpen = true
   }
-  function closeQuick() { root.quickOpen = false; root.quickKeyboard = false }
-  Timer {
-    id: quickHoverTimer
-    interval: root.quickOpen ? 300 : 180
-    onTriggered: {
-      if (root.quickHovered && !root.quickOpen) root.openQuick(false)
-      else if (!root.quickHovered && root.quickOpen && !root.quickKeyboard) root.closeQuick()
-    }
+
+  function closeQuick() {
+    root.quickOpen = false
+    root.quickKeyboard = false
   }
 
   // ------------------------------------------------------------- windows
@@ -680,17 +696,18 @@ Item {
         WlrLayershell.namespace: "jimmy-bar"
         WlrLayershell.keyboardFocus: root.quickOpen && root.quickKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-        // Keys for the strip while it has focus.
+        // Keys for the Q group while it has focus.
         Item {
           id: quickKeys
           focus: root.quickOpen && root.quickKeyboard
           onFocusChanged: if (focus) forceActiveFocus()
           Keys.onPressed: function(event) {
-            var n = root.quickItems.length
+            var n = root.qItems.length
+            if (n === 0) return
             if (event.key === Qt.Key_Escape) root.closeQuick()
             else if (event.key === Qt.Key_Left) root.quickIndex = (root.quickIndex + n - 1) % n
             else if (event.key === Qt.Key_Right) root.quickIndex = (root.quickIndex + 1) % n
-            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.runQuick(root.quickItems[root.quickIndex].key)
+            else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) root.runQuick(root.qItems[root.quickIndex])
             else return
             event.accepted = true
           }
@@ -809,7 +826,7 @@ Item {
           centerX: window.ears.rightCenter
           maxWidth: window.ears.maxIslandWidth
 
-          // Time, nearest the notch. Click: calendar. Hover: the quick strip.
+          // Time, nearest the notch. Click: calendar.
           Label {
             height: root.islandHeight
             verticalAlignment: Text.AlignVCenter
@@ -818,7 +835,6 @@ Item {
             color: root.ink
             opacity: root.primaryAlpha
             text: root.clockText(clock.date)
-            HoverHandler { onHoveredChanged: root.hoverTime = hovered }
             Tap { target: "omarchy.clock" }
             Hint { text: "C" }
           }
@@ -932,6 +948,73 @@ Item {
             dim: 0.6
             Hint { text: "A"; line: statusIsland.height }
           }
+
+          // Quick tiles: Stay Awake, Silence Notifications, SetReminder, Locus
+          StatusLight {
+            text: "\udb80\udd76"
+            color: root.stayAwake ? root.accent : root.quiet
+            dim: root.stayAwake ? 1 : 0.45
+            onTapped: root.toggleStayAwake()
+            Rectangle {
+              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "stay"
+              anchors.centerIn: parent
+              width: parent.width + 8
+              height: parent.height - 4
+              radius: root.islandRadius - 4
+              color: "transparent"
+              border.width: 1
+              border.color: root.accent
+            }
+            Hint { text: "Q"; line: statusIsland.height }
+          }
+          StatusLight {
+            text: "\udb80\udc9b"
+            color: root.silenced ? root.accent : root.quiet
+            dim: root.silenced ? 1 : 0.45
+            onTapped: root.toggleSilence()
+            Rectangle {
+              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "silence"
+              anchors.centerIn: parent
+              width: parent.width + 8
+              height: parent.height - 4
+              radius: root.islandRadius - 4
+              color: "transparent"
+              border.width: 1
+              border.color: root.accent
+            }
+          }
+          StatusLight {
+            text: "\udb80\udc20"
+            color: root.quiet
+            dim: 0.45
+            onTapped: Quickshell.execDetached(["omarchy-shell", "shell", "summon", "jimmy.reminders", "{}"])
+            Rectangle {
+              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "reminder"
+              anchors.centerIn: parent
+              width: parent.width + 8
+              height: parent.height - 4
+              radius: root.islandRadius - 4
+              color: "transparent"
+              border.width: 1
+              border.color: root.accent
+            }
+          }
+          StatusLight {
+            text: "\udb81\udd94"
+            color: root.quiet
+            dim: 0.45
+            onTapped: root.toggleBarWidget("io.github.cwilliams5.locus")
+            Rectangle {
+              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "locus"
+              anchors.centerIn: parent
+              width: parent.width + 8
+              height: parent.height - 4
+              radius: root.islandRadius - 4
+              color: "transparent"
+              border.width: 1
+              border.color: root.accent
+            }
+          }
         }
         // Publish the islands' live centres for the toasts, notifications
         // and cards that hang from them (jimmy.shared/BarLayout).
@@ -942,75 +1025,6 @@ Item {
           property: "band"
           value: ({ width: Math.round(statusIsland.width),
             room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding) })
-        }
-
-        // Quick strip: outside the island, its right edge on the island's left
-        // edge, so opening it never moves the island. Items grow from zero
-        // width (slide out leftward); the zone reaches over the island's
-        // padding to the time, so the pointer never crosses a gap.
-        Item {
-          x: rightIsland.x - stripRow.width
-          y: root.islandGap
-          width: stripRow.width + root.islandPadding
-          height: root.islandHeight
-          HoverHandler { onHoveredChanged: root.hoverStrip = hovered }
-          Row {
-            id: stripRow
-            height: parent.height
-            Repeater {
-              model: root.quickItems
-              Item {
-                required property var modelData
-                required property int index
-                readonly property bool shown: root.quickOpen || modelData.on
-                readonly property bool current: root.quickKeyboard && index === root.quickIndex
-                width: shown ? icon.implicitWidth + root.islandSpacing : 0
-                height: parent.height
-                clip: true
-                opacity: shown ? 1 : 0
-                Behavior on width { NumberAnimation { duration: root.quickSlideMs; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: root.quickSlideMs } }
-                Rectangle {
-                  visible: parent.current
-                  anchors.centerIn: icon
-                  width: icon.implicitWidth + 10
-                  height: root.islandHeight - 8
-                  radius: root.islandRadius - 3
-                  color: "transparent"
-                  border.width: 1
-                  border.color: root.accent
-                }
-                Label {
-                  id: icon
-                  x: root.islandSpacing / 2
-                  text: modelData.icon
-                  font.family: root.iconFamily
-                  font.pixelSize: root.glyphSize
-                  color: modelData.on ? root.accent : root.quiet
-                  opacity: modelData.on ? 1 : 0.45
-                }
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: root.runQuick(modelData.key)
-                }
-              }
-            }
-          }
-          // Q: on stay awake's place (last, nearest the island), whether or
-          // not it is showing; same line as every other letter.
-          Item {
-            x: stripRow.width - width - root.islandSpacing / 2
-            width: stayMetrics.advanceWidth
-            height: parent.height
-            Hint { text: "Q" }
-          }
-          TextMetrics {
-            id: stayMetrics
-            font.family: root.iconFamily
-            font.pixelSize: root.glyphSize
-            text: root.quickItems[root.quickItems.length - 1].icon
-          }
         }
 
         // Hosted stock panel widgets: invisible, under the island that holds
@@ -1041,21 +1055,35 @@ Item {
     enabled: shown
     Repeater {
       model: hostRow.ids
-      Loader {
+      Item {
         required property string modelData
-        width: hostRow.shown ? (item ? item.implicitWidth : 0) : 1
+        width: hostRow.shown ? (loader.item ? loader.item.implicitWidth : 0) : 1
         height: hostRow.size
-        active: !!root.barWidgetRegistry && !!root.barWidgetRegistry.widgets[modelData]
-        sourceComponent: active ? root.barWidgetRegistry.widgets[modelData].component : null
-        onLoaded: {
-          if ("bar" in item) item.bar = root.apiFor(modelData, hostRow.size)
-          if ("moduleName" in item) item.moduleName = modelData
-          if ("settings" in item) item.settings = root.entrySettings(modelData)
-          if (modelData === root.weatherId) root.weatherLoader = root.loaderIn(item)
-          var next = Object.assign({}, root.hosts)
-          next[modelData] = item
-          if (modelData === root.weatherId) next["omarchy.weather"] = item
-          root.hosts = next
+        Loader {
+          id: loader
+          anchors.fill: parent
+          active: !!root.barWidgetRegistry && !!root.barWidgetRegistry.widgets[modelData]
+          sourceComponent: active ? root.barWidgetRegistry.widgets[modelData].component : null
+          onLoaded: {
+            if ("bar" in item) item.bar = root.apiFor(modelData, hostRow.size)
+            if ("moduleName" in item) item.moduleName = modelData
+            if ("settings" in item) item.settings = root.entrySettings(modelData)
+            if (modelData === root.weatherId) root.weatherLoader = root.loaderIn(item)
+            var next = Object.assign({}, root.hosts)
+            next[modelData] = item
+            if (modelData === root.weatherId) next["omarchy.weather"] = item
+            root.hosts = next
+          }
+        }
+        Rectangle {
+          visible: hostRow.shown && root.quickOpen && root.quickKeyboard && root.quickCurrentKey === modelData
+          anchors.centerIn: parent
+          width: parent.width + 4
+          height: parent.height - 4
+          radius: root.islandRadius - 4
+          color: "transparent"
+          border.width: 1
+          border.color: root.accent
         }
       }
     }
