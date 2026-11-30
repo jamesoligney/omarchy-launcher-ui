@@ -42,6 +42,43 @@ function svgFor(k) {
   return svgs[k] || ""
 }
 
+// Each SVG's viewBox and the box its visible art fills inside it (alpha at
+// least 30%: the filter glow and the glass's faintest fade are margin, so
+// the art reads the same height as text): [vbW, vbH, x, y, w, h].
+// Measured by rendering each file; re-measure when a file is added.
+var svgArt = {
+  "clear-night.svg": [284, 269, 67.5, 35.0, 187.5, 169.2],
+  "cloudy-night.svg": [404, 367, 71.0, 38.0, 304.0, 248.2],
+  "cloudy.svg": [444, 296, 71.0, 35.0, 344.0, 180.2],
+  "full-moon.svg": [272, 266, 67.2, 38.0, 166.0, 164.0],
+  "heavy-rain-storm.svg": [444, 403, 71.0, 35.0, 344.0, 302.2],
+  "mostly-cloudy.svg": [404, 328, 71.0, 48.0, 304.0, 199.2],
+  "mostly-sunny.svg": [317, 328, 48.2, 49.0, 238.8, 197.2],
+  "rain-night.svg": [404, 407, 71.0, 38.0, 304.0, 303.5],
+  "rain.svg": [404, 314, 71.0, 35.0, 304.0, 213.5],
+  "sunny.svg": [354, 354, 102.5, 105.0, 148.2, 148.2],
+  "thunder.svg": [404, 390, 71.0, 35.0, 304.0, 289.2]
+}
+
+// The visible art box for a condition: { vbW, vbH, x, y, w, h } in the
+// drawing's own units (the SVG's viewBox, or the filled set's 24 grid).
+function artBox(k) {
+  var file = svgFor(k)
+  if (file) {
+    var a = svgArt[file.replace("weather-icons/", "")]
+    if (a) return { vbW: a[0], vbH: a[1], x: a[2], y: a[3], w: a[4], h: a[5] }
+  }
+  var d = paths[k] || ""
+  var n = d.match(/-?[0-9.]+/g) || []
+  if (n.length < 2) return { vbW: 24, vbH: 24, x: 0, y: 0, w: 24, h: 24 }
+  var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
+  for (var i = 0; i + 1 < n.length; i += 2) {
+    var x = Number(n[i]), y = Number(n[i + 1])
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+  }
+  return { vbW: 24, vbH: 24, x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
 // The condition for the stock widget's current reading: Open-Meteo WMO code
 // with its day flag when present, else wttr.in's code (the same two sources,
 // in the same order, as the stock Model.currentIcon). Every code the stock

@@ -67,8 +67,6 @@ Item {
   // battery are the Black face at primary.alpha; the weather glyph keeps its
   // own size and colour.
   readonly property int primaryText: num("primary.text-size", 26)
-  readonly property int primaryGlyph: num("primary.glyph-size", 28)
-  readonly property int primaryFallbackGlyph: num("primary.fallback-size", 28)
   readonly property int primaryWeight: num("primary.weight", 400)
   readonly property real primaryAlpha: num("primary.alpha", 1)
   readonly property int notchWidth: num("notch.width", 190)
@@ -114,6 +112,25 @@ Item {
 
   // ----------------------------------------------------------------- data
   MinuteClock { id: clock }
+
+  // The right ear's ink (2026-11-30): the time's visible glyph height sets
+  // the weather art's height, and the time and battery are shifted so their
+  // ink, not their line box, sits on the bar's centre; so all three are the
+  // same height with equal space above and below.
+  FontMetrics {
+    id: primaryFont
+    font.family: root.fontFamily
+    font.pixelSize: root.primaryText
+    font.weight: root.primaryWeight
+  }
+  TextMetrics {
+    id: primaryInk
+    font: primaryFont.font
+    text: root.clockText(clock.date)
+  }
+  readonly property real inkHeight: primaryInk.tightBoundingRect.height
+  readonly property real inkOffset: primaryFont.height / 2 - primaryFont.ascent
+    - primaryInk.tightBoundingRect.y - primaryInk.tightBoundingRect.height / 2
 
   readonly property var battery: UPower.displayDevice
   readonly property int batteryPercent: battery && battery.isPresent ? Math.round(battery.percentage * 100) : -1
@@ -734,6 +751,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: root.primaryText
             font.weight: root.primaryWeight
+            anchors.verticalCenterOffset: root.inkOffset
             color: Util.alpha(root.ink, root.primaryAlpha)
             text: root.clockText(clock.date)
             Tap { target: "omarchy.clock" }
@@ -746,6 +764,7 @@ Item {
             visible: root.batteryPercent >= 0
             font.pixelSize: root.primaryText
             font.weight: root.primaryWeight
+            anchors.verticalCenterOffset: root.inkOffset
             text: Math.max(0, root.batteryPercent) + "%"
             readonly property color tone: root.pluggedIn ? root.accent
               : root.batteryPercent <= root.batteryCritical ? root.urgent
@@ -757,18 +776,18 @@ Item {
             Sparks { running: root.charging && window.visible; onFired: { root.sparks++; root.sparkSides = sides } }
           }
 
-          // Weather, icon only. Fresh / stale (dim) / offline (dim + mark).
+          // Weather, icon only, its art the time's height and centred like
+          // the text. Fresh / stale (dim) / offline (dim + mark).
           Item {
             anchors.verticalCenter: parent.verticalCenter
-            // Optical: the 24px filled glyphs sit low; the full-canvas Figma SVGs are centred.
-            anchors.verticalCenterOffset: weatherGlyph.svg === "" ? -2 : 0
             implicitWidth: weatherGlyph.width + (offlineMark.visible ? offlineMark.implicitWidth : 0)
             implicitHeight: weatherGlyph.height
             visible: root.weatherIcon !== ""
             WeatherIcon {
               id: weatherGlyph
               key: root.weatherIcon
-              size: svg === "" ? root.primaryFallbackGlyph : root.primaryGlyph
+              // Its visible art exactly as tall as the time's ink.
+              artHeight: root.inkHeight
               color: root.quiet
               opacity: weatherStaleness.state === "fresh" ? 1 : 0.5
             }
