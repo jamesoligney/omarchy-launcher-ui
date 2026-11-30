@@ -6,7 +6,15 @@ size-horizontal = 32
 # Top bar v1: the bar's depth and the total top reserve (notch.height
 # included). Windows start below it.
 height                   = 75
-# Neutral glass ears: no accent tint in the ear fill.
+# Dark glass ears (2026-11-30): black lifted toward the theme foreground
+# (glass-lift) at glass-alpha, a light catch at the top (glass-highlight),
+# and a 1px accent border (border-alpha) shimmering at shimmer-hz like the
+# active window's border.
+glass-alpha              = 0.50
+glass-lift               = 0.10
+glass-highlight          = 0.18
+border-alpha             = 0.55
+shimmer-hz               = 0.45
 tint                     = 0.0
 # Top bar v7: the ears' inner bottom corners, curving back from the notch.
 inner-radius             = 16
@@ -110,12 +118,13 @@ widget-spacing           = 0
 
 [primary]
 # The right ear's primaries (time, battery %, weather), larger than the rest.
-# 2026-11-30: time and battery go to 40 in SF Compact Display Black at 30%
-# opacity, superseding 32px / 60%. Weather glyph keeps its size and colour.
+# 2026-11-30: time and battery at 40px SF Compact Display Black at 10% opacity,
+# with a 1px glyph outline at 50% opacity so the chunky letters stay crisp.
 text-size                = 40
 glyph-size               = 28
 weight                   = 900
-alpha                    = 0.30
+alpha                    = 0.10
+outline-alpha            = 0.50
 
 [status]
 # Spacing between the left ear's status lights (and its top level's
