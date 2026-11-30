@@ -1,0 +1,91 @@
+<svg width="404" height="390" viewBox="0 0 404 390" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<foreignObject x="76.3692" y="84" width="241.162" height="305.265"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(7px);clip-path:url(#bgblur_0_2_245_clip_path);height:100%;width:100%"></div></foreignObject><g filter="url(#filter0_dd_2_245)" data-figma-bg-blur-radius="14">
+<use xlink:href="#stroke0_2_245" fill="url(#paint0_linear_2_245)"/>
+<mask id="stroke1_2_245" fill="white">
+<use xlink:href="#stroke0_2_245"/>
+</mask>
+<path d="M195.431 146.041L147.617 233.541C146.889 234.874 147.853 236.5 149.372 236.5H181.118C182.513 236.5 183.479 237.893 182.991 239.2L152.217 321.552C151.443 323.623 154.107 325.233 155.581 323.585L256.017 211.334C257.17 210.045 256.256 208 254.527 208H217.805C216.302 208 215.336 206.404 216.034 205.072L245.966 147.928C246.664 146.596 245.698 145 244.195 145H197.186C196.455 145 195.782 145.399 195.431 146.041Z" stroke-width="4" stroke="url(#paint1_linear_2_245)" mask="url(#stroke1_2_245)"/>
+</g>
+<foreignObject x="0" y="0" width="338" height="261"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(7px);clip-path:url(#bgblur_1_2_245_clip_path);height:100%;width:100%"></div></foreignObject><g filter="url(#filter1_d_2_245)" data-figma-bg-blur-radius="14">
+<use xlink:href="#stroke2_2_245" fill="url(#paint2_linear_2_245)" shape-rendering="crispEdges"/>
+<mask id="stroke3_2_245" fill="white">
+<use xlink:href="#stroke2_2_245"/>
+</mask>
+<path d="M265.5 195.997C265.666 195.999 265.833 196 266 196C289.748 196 309 176.748 309 153C309 129.252 289.748 110 266 110C265.833 110 265.666 110.001 265.5 110.003V110H254.391C254.793 107.057 255 104.053 255 101C255 64.5492 225.451 35 189 35C152.549 35 123 64.5492 123 101C123 104.439 123.263 107.817 123.77 111.115C120.631 110.386 117.361 110 114 110C90.2518 110 71 129.252 71 153C71 176.748 90.2518 196 114 196C114.168 196 114.335 195.999 114.502 195.997L114.5 196H265.5V195.997Z" stroke-width="4" stroke-linejoin="round" stroke="url(#paint3_linear_2_245)" shape-rendering="crispEdges" mask="url(#stroke3_2_245)"/>
+</g>
+<foreignObject x="132" y="0" width="272" height="216.353"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(7px);clip-path:url(#bgblur_2_2_245_clip_path);height:100%;width:100%"></div></foreignObject><g filter="url(#filter2_d_2_245)" data-figma-bg-blur-radius="14">
+<use xlink:href="#stroke4_2_245" fill="url(#paint4_linear_2_245)" shape-rendering="crispEdges"/>
+<mask id="stroke5_2_245" fill="white">
+<use xlink:href="#stroke4_2_245"/>
+</mask>
+<path d="M343.563 151.351C343.683 151.352 343.804 151.353 343.924 151.353C361.087 151.353 375 137.44 375 120.277C375 103.115 361.087 89.2017 343.924 89.2017C343.804 89.2017 343.683 89.2024 343.563 89.2037V89.2017H335.535C335.825 87.075 335.975 84.9037 335.975 82.6975C335.975 56.3549 314.62 35 288.277 35C261.935 35 240.58 56.3549 240.58 82.6975C240.58 85.1831 240.77 87.6243 241.136 90.0074C238.868 89.4803 236.504 89.2017 234.076 89.2017C216.913 89.2017 203 103.115 203 120.277C203 137.44 216.913 151.353 234.076 151.353C234.197 151.353 234.318 151.352 234.439 151.351L234.437 151.353H343.563V151.351Z" stroke-width="4" stroke-linejoin="round" stroke="url(#paint5_linear_2_245)" shape-rendering="crispEdges" mask="url(#stroke5_2_245)"/>
+</g>
+<defs>
+<filter id="filter0_dd_2_245" x="76.3692" y="84" width="241.162" height="305.265" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-21" dy="15"/>
+<feGaussianBlur stdDeviation="25"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.113438 0 0 0 0 0.148981 0 0 0 0 0.275 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2_245"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="30.5"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.721569 0 0 0 0 0.00392157 0 0 0 0.49 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_2_245" result="effect2_dropShadow_2_245"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_2_245" result="shape"/>
+</filter>
+<clipPath id="bgblur_0_2_245_clip_path" transform="translate(-76.3692 -84)"><path d="M147.617 233.541L195.431 146.041C195.782 145.399 196.455 145 197.186 145H244.195C245.698 145 246.664 146.596 245.966 147.928L216.034 205.072C215.336 206.404 216.302 208 217.805 208H254.527C256.256 208 257.17 210.045 256.017 211.334L155.581 323.585C154.107 325.233 151.443 323.623 152.217 321.552L182.991 239.2C183.479 237.893 182.513 236.5 181.118 236.5H149.372C147.853 236.5 146.889 234.874 147.617 233.541Z"/>
+</clipPath><filter id="filter1_d_2_245" x="0" y="0" width="338" height="261" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-21" dy="15"/>
+<feGaussianBlur stdDeviation="25"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.113725 0 0 0 0 0.14902 0 0 0 0 0.27451 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2_245"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2_245" result="shape"/>
+</filter>
+<clipPath id="bgblur_1_2_245_clip_path" transform="translate(0 0)"><path fill-rule="evenodd" clip-rule="evenodd" d="M265.5 195.997C265.666 195.999 265.833 196 266 196C289.748 196 309 176.748 309 153C309 129.252 289.748 110 266 110C265.833 110 265.666 110.001 265.5 110.003V110H254.391C254.793 107.057 255 104.053 255 101C255 64.5492 225.451 35 189 35C152.549 35 123 64.5492 123 101C123 104.439 123.263 107.817 123.77 111.115C120.631 110.386 117.361 110 114 110C90.2518 110 71 129.252 71 153C71 176.748 90.2518 196 114 196C114.168 196 114.335 195.999 114.502 195.997L114.5 196H265.5V195.997Z"/>
+</clipPath><filter id="filter2_d_2_245" x="132" y="0" width="272" height="216.353" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-21" dy="15"/>
+<feGaussianBlur stdDeviation="25"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.113438 0 0 0 0 0.148981 0 0 0 0 0.275 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_2_245"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_2_245" result="shape"/>
+</filter>
+<clipPath id="bgblur_2_2_245_clip_path" transform="translate(-132 0)"><path fill-rule="evenodd" clip-rule="evenodd" d="M343.563 151.351C343.683 151.352 343.804 151.353 343.924 151.353C361.087 151.353 375 137.44 375 120.277C375 103.115 361.087 89.2017 343.924 89.2017C343.804 89.2017 343.683 89.2024 343.563 89.2037V89.2017H335.535C335.825 87.075 335.975 84.9037 335.975 82.6975C335.975 56.3549 314.62 35 288.277 35C261.935 35 240.58 56.3549 240.58 82.6975C240.58 85.1831 240.77 87.6243 241.136 90.0074C238.868 89.4803 236.504 89.2017 234.076 89.2017C216.913 89.2017 203 103.115 203 120.277C203 137.44 216.913 151.353 234.076 151.353C234.197 151.353 234.318 151.352 234.439 151.351L234.437 151.353H343.563V151.351Z"/>
+</clipPath><linearGradient id="paint0_linear_2_245" x1="213.5" y1="156" x2="188.5" y2="264.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF4D00"/>
+<stop offset="1" stop-color="#FFB800"/>
+</linearGradient>
+<linearGradient id="paint1_linear_2_245" x1="180" y1="263" x2="225.5" y2="165.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint2_linear_2_245" x1="190" y1="-16.5" x2="190" y2="218.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint3_linear_2_245" x1="190" y1="35" x2="190" y2="196" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint4_linear_2_245" x1="297" y1="38.5" x2="297" y2="164.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint5_linear_2_245" x1="289" y1="35" x2="289" y2="151.353" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+<path id="stroke0_2_245" d="M147.617 233.541L195.431 146.041C195.782 145.399 196.455 145 197.186 145H244.195C245.698 145 246.664 146.596 245.966 147.928L216.034 205.072C215.336 206.404 216.302 208 217.805 208H254.527C256.256 208 257.17 210.045 256.017 211.334L155.581 323.585C154.107 325.233 151.443 323.623 152.217 321.552L182.991 239.2C183.479 237.893 182.513 236.5 181.118 236.5H149.372C147.853 236.5 146.889 234.874 147.617 233.541Z"/>
+<path id="stroke2_2_245" d="M265.5 195.997C265.666 195.999 265.833 196 266 196C289.748 196 309 176.748 309 153C309 129.252 289.748 110 266 110C265.833 110 265.666 110.001 265.5 110.003V110H254.391C254.793 107.057 255 104.053 255 101C255 64.5492 225.451 35 189 35C152.549 35 123 64.5492 123 101C123 104.439 123.263 107.817 123.77 111.115C120.631 110.386 117.361 110 114 110C90.2518 110 71 129.252 71 153C71 176.748 90.2518 196 114 196C114.168 196 114.335 195.999 114.502 195.997L114.5 196H265.5V195.997Z" fill-rule="evenodd" clip-rule="evenodd"/>
+<path id="stroke4_2_245" d="M343.563 151.351C343.683 151.352 343.804 151.353 343.924 151.353C361.087 151.353 375 137.44 375 120.277C375 103.115 361.087 89.2017 343.924 89.2017C343.804 89.2017 343.683 89.2024 343.563 89.2037V89.2017H335.535C335.825 87.075 335.975 84.9037 335.975 82.6975C335.975 56.3549 314.62 35 288.277 35C261.935 35 240.58 56.3549 240.58 82.6975C240.58 85.1831 240.77 87.6243 241.136 90.0074C238.868 89.4803 236.504 89.2017 234.076 89.2017C216.913 89.2017 203 103.115 203 120.277C203 137.44 216.913 151.353 234.076 151.353C234.197 151.353 234.318 151.352 234.439 151.351L234.437 151.353H343.563V151.351Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</defs>
+</svg>

@@ -6,15 +6,8 @@ size-horizontal = 32
 # Top bar v1: the bar's depth and the total top reserve (notch.height
 # included). Windows start below it.
 height                   = 75
-# Dark glass ears (2026-11-30): black at glass-alpha, with a static 1px
-# theme-accent border (border-alpha) on the bottom and inside edges only.
-glass-alpha              = 0.50
-border-alpha             = 0.55
+# No island backgrounds or borders (2026-11-30): elements over the wallpaper.
 tint                     = 0.0
-# Top bar v7: the ears' inner bottom corners, curving back from the notch.
-inner-radius             = 16
-# The centre's fade: black to the notch's bottom (y 32), eased to clear here.
-fade-end                 = 55
 
 # Launcher design tokens (phase 1 of the shell-wide refresh).
 # Colour values are role names resolved against the active theme's

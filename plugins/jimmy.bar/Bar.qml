@@ -16,9 +16,8 @@ import "../jimmy.shared/BarGeometry.js" as BarGeometry
 import "../jimmy.shared/WeatherIcons.js" as WeatherIcons
 import "/usr/share/omarchy/shell/plugins/panels/network/Model.js" as NetworkModel
 
-// Top bar v1: one deep bar across the top (bar.height, 75), tinted from the
-// theme accent, with the camera notch cut out of it. The ears either side of
-// the notch are joined by the band below it.
+// Top bar: a 75px band across the top (bar.height) with no background or
+// border of its own (2026-11-30): just its elements over the wallpaper.
 // Left ear, an island at island.left-padding (30), two levels, both
 // left-justified (Top bar v6): the focused app's title on top; below, tight,
 // every other bar widget the layout configures (shown, not curated), then
@@ -71,11 +70,6 @@ Item {
   readonly property int primaryWeight: num("primary.weight", 400)
   readonly property real primaryAlpha: num("primary.alpha", 1)
   readonly property int notchWidth: num("notch.width", 190)
-  // The ears' inner bottom corners (Top bar v7): about the windows' rounding.
-  readonly property int innerRadius: num("bar.inner-radius", 16)
-  // Where the centre's fade from black reaches clear (it starts at the
-  // notch's bottom).
-  readonly property int fadeEnd: num("bar.fade-end", 55)
   // The left island's padding from the screen edge and from the notch.
   readonly property int leftPadding: num("island.left-padding", 30)
   // The second level: the gap between its groups and lights, and between
@@ -103,13 +97,8 @@ Item {
 
   // Same glass as the launcher and pickers ([launcher] tokens).
   readonly property color islandColor: Util.alpha(Commons.Color.background, num("launcher.panel-background-alpha", 0.70))
-  // Dark glass ears, both sides (2026-11-30): black at bar.glass-alpha, with
-  // a static 1px theme-accent border (bar.border-alpha) on the bottom and
-  // inside edges only, so the top and outside run on past the screen.
-  readonly property real glassAlpha: num("bar.glass-alpha", 0.5)
-  readonly property color earColor: Qt.rgba(0, 0, 0, glassAlpha)
-  readonly property color barColor: earColor
-  readonly property real borderAlpha: num("bar.border-alpha", 0.55)
+  // No island backgrounds or borders (2026-11-30): the bar is its elements
+  // over the wallpaper.
   readonly property color ink: Commons.Color.foreground
   readonly property color quiet: Util.alpha(Commons.Color.foreground, quietAlpha)
   readonly property color accent: Commons.Color.accent
@@ -640,50 +629,6 @@ Item {
         WlrLayershell.layer: WlrLayer.Bottom
       }
 
-      // The centre, under the notch (Top bar v7): solid black from the top of
-      // the screen to the notch's bottom, so the notch disappears, then eased
-      // to clear at bar.fade-end. Its own surface, so the glass blur on the
-      // bar's layer (menu-glass.lua: blur above alpha 0.2) cannot cut a seam
-      // across the fade. Click-through, below the bar's elements.
-      PanelWindow {
-        id: barCentre
-        screen: screenScope.modelData
-        visible: screenScope.notched && !screenScope.hidden
-        anchors { top: true }
-        implicitWidth: root.notchWidth
-        implicitHeight: root.barHeight
-        color: "transparent"
-        mask: Region {}
-        exclusionMode: ExclusionMode.Ignore
-        WlrLayershell.namespace: "jimmy-bar-centre"
-        WlrLayershell.layer: WlrLayer.Bottom
-        Canvas {
-          anchors.fill: parent
-          property int fadeEnd: root.fadeEnd
-          property int notchH: root.notchHeight
-          onFadeEndChanged: requestPaint()
-          onNotchHChanged: requestPaint()
-          onHeightChanged: requestPaint()
-          onPaint: {
-            // Smoothstep from the notch's bottom to fadeEnd: no kink where the
-            // fade starts or ends, sampled finely enough that the linear
-            // segments between stops never show.
-            var ctx = getContext("2d"), h = height, end = Math.min(h, fadeEnd)
-            ctx.clearRect(0, 0, width, h)
-            var fade = ctx.createLinearGradient(0, 0, 0, h)
-            fade.addColorStop(0, "rgba(0,0,0,1)")
-            for (var i = 0; i <= 16; i++) {
-              var t = i / 16
-              fade.addColorStop((notchH + t * (end - notchH)) / h,
-                "rgba(0,0,0," + (1 - t * t * (3 - 2 * t)).toFixed(4) + ")")
-            }
-            fade.addColorStop(1, "rgba(0,0,0,0)")
-            ctx.fillStyle = fade
-            ctx.fillRect(0, 0, width, h)
-          }
-        }
-      }
-
       PanelWindow {
         id: window
         screen: screenScope.modelData
@@ -732,56 +677,6 @@ Item {
           }
         }
 
-        // ------------------------------------------------------- the bar
-        // Three islands on one surface (Top bar v7). The ears are the tinted
-        // glass, bar.height deep, outer bottom corners at island.radius; each
-        // runs to the notch and its inner bottom corner curves back toward
-        // its own side at bar.inner-radius, leaving a scooped valley of
-        // wallpaper. The centre is its own surface (barCentre, below).
-        Canvas {
-          id: fill
-          z: -1
-          width: window.width
-          height: root.barHeight
-          property color color: root.earColor
-          property color edge: Util.alpha(root.accent, root.borderAlpha)
-          property int notchW: screenScope.notched ? root.notchWidth : 0
-          property int notchH: screenScope.notched ? root.notchHeight : 0
-          onColorChanged: requestPaint()
-          onEdgeChanged: requestPaint()
-          onNotchWChanged: requestPaint()
-          onWidthChanged: requestPaint()
-          function ear(ctx, outer, inner, h, r, ri) {
-            // outer: the screen edge's x; inner: the notch edge's x.
-            var d = inner > outer ? 1 : -1
-            ctx.moveTo(outer, 0); ctx.lineTo(inner, 0); ctx.lineTo(inner, h - ri)
-            ctx.quadraticCurveTo(inner, h, inner - d * ri, h); ctx.lineTo(outer + d * r, h)
-            ctx.quadraticCurveTo(outer, h, outer, h - r); ctx.closePath()
-          }
-          // The ear's bottom and inside edges as one open line, inset half a
-          // pixel so the 1px stroke lands on whole pixels.
-          function edgeLine(ctx, outer, inner, h, r, ri) {
-            var d = inner > outer ? 1 : -1
-            ctx.moveTo(inner, 0); ctx.lineTo(inner, h - ri)
-            ctx.quadraticCurveTo(inner, h, inner - d * ri, h); ctx.lineTo(outer + d * r, h)
-          }
-          onPaint: {
-            var ctx = getContext("2d"), w = width, h = height
-            var x0 = Math.round((w - notchW) / 2), x1 = x0 + notchW
-            ctx.clearRect(0, 0, w, h)
-            ctx.beginPath()
-            ear(ctx, 0, x0, h, root.islandRadius, root.innerRadius)
-            ear(ctx, w, x1, h, root.islandRadius, root.innerRadius)
-            ctx.fillStyle = Qt.rgba(color.r, color.g, color.b, color.a)
-            ctx.fill()
-            ctx.beginPath()
-            edgeLine(ctx, 0, x0 - 0.5, h - 0.5, root.islandRadius, root.innerRadius)
-            edgeLine(ctx, w, x1 + 0.5, h - 0.5, root.islandRadius, root.innerRadius)
-            ctx.strokeStyle = Qt.rgba(edge.r, edge.g, edge.b, edge.a)
-            ctx.lineWidth = 1
-            ctx.stroke()
-          }
-        }
 
 
 
