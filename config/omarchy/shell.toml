@@ -111,8 +111,14 @@ widget-spacing           = 0
 
 [primary]
 # The right ear's primaries (time, battery %, weather), larger than the rest.
-text-size                = 26
+# 2026-11-30: time and battery go to 32 in SF Compact Display Black, held
+# back to 60% opacity so the Black weight does not shout. The real Black TTF
+# is installed (family SF Compact Display, weight 900); nothing is emboldened
+# synthetically. The weather glyph keeps its size and colour.
+text-size                = 32
 glyph-size               = 28
+weight                   = 900
+alpha                    = 0.60
 
 [status]
 # Spacing between the left ear's status lights (and its top level's

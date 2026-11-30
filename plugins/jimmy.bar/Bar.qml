@@ -62,9 +62,13 @@ Item {
   readonly property int statusPadding: num("status.padding-x", 18)
   readonly property int statusSpacing: num("status.spacing", 20)
   readonly property real quietAlpha: num("island.quiet-alpha", 0.72)
-  // The right ear's primaries (time, battery, weather) run larger.
+  // The right ear's primaries (time, battery, weather) run larger. Time and
+  // battery are the Black face at primary.alpha; the weather glyph keeps its
+  // own size and colour.
   readonly property int primaryText: num("primary.text-size", 26)
   readonly property int primaryGlyph: num("primary.glyph-size", 28)
+  readonly property int primaryWeight: num("primary.weight", 400)
+  readonly property real primaryAlpha: num("primary.alpha", 1)
   readonly property int notchWidth: num("notch.width", 190)
   // The ears' inner bottom corners (Top bar v7): about the windows' rounding.
   readonly property int innerRadius: num("bar.inner-radius", 16)
@@ -810,6 +814,9 @@ Item {
             height: root.islandHeight
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: root.primaryText
+            font.weight: root.primaryWeight
+            color: root.ink
+            opacity: root.primaryAlpha
             text: root.clockText(clock.date)
             HoverHandler { onHoveredChanged: root.hoverTime = hovered }
             Tap { target: "omarchy.clock" }
@@ -821,11 +828,13 @@ Item {
           Label {
             visible: root.batteryPercent >= 0
             font.pixelSize: root.primaryText
+            font.weight: root.primaryWeight
+            opacity: root.primaryAlpha
             text: Math.max(0, root.batteryPercent) + "%"
             color: root.pluggedIn ? root.accent
               : root.batteryPercent <= root.batteryCritical ? root.urgent
               : root.batteryPercent <= root.batteryLow ? root.lowTone
-              : root.quiet
+              : root.ink
             Tap { target: "omarchy.power" }
             Hint { text: "B" }
             Sparks { running: root.charging && window.visible; onFired: { root.sparks++; root.sparkSides = sides } }
