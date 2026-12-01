@@ -14,16 +14,26 @@ local function notched(window)
   return ok and type(name) == "string" and name:match(NOTCHED) ~= nil
 end
 
+local function is_youtube(window)
+  local title = window and window.title or ""
+  local class = window and window.class or ""
+  return title:match("YouTube") ~= nil or class:lower():match("youtube") ~= nil
+end
+
 local function below_notch(window)
   hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 1, client = 2, window = "address:" .. window.address }))
 end
 
 -- The window's state is not updated when the event fires: read it a tick later.
+-- App-initiated YouTube fullscreen stays true fullscreen (0,0); all other
+-- fullscreen windows keep the 32px top reserve via split fullscreen.
 hl.on("window.fullscreen", function(window)
   local address = window.address
   hl.timer(function()
     for _, w in ipairs(hl.get_windows()) do
-      if w.address == address and (w.fullscreen or 0) == 2 and notched(w) then below_notch(w) end
+      if w.address == address and (w.fullscreen or 0) == 2 and notched(w) and not is_youtube(w) then
+        below_notch(w)
+      end
     end
   end, { type = "oneshot", timeout = 1 })
 end)
