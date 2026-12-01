@@ -28,6 +28,15 @@ hl.on("window.fullscreen", function(window)
   end, { type = "oneshot", timeout = 1 })
 end)
 
+-- Below-notch fullscreen uses internal=1 (maximized) so Hyprland keeps the
+-- 32px top reserve, which would otherwise keep window borders/decorations.
+-- Suppress them for that split state so fullscreen has no border or rounding.
+o.window({ fullscreen_state_internal = 1, fullscreen_state_client = 2 }, {
+  decorate = false,
+  border_size = 0,
+  rounding = 0,
+})
+
 hl.unbind("SUPER + F")
 o.bind("SUPER + F", "Full screen (below the notch)", function()
   local window = hl.get_active_window()
