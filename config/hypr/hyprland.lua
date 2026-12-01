@@ -61,3 +61,6 @@ require("hypr.no-shadow")
 
 -- omacast launcher bindings
 require("hypr.omacast")
+
+-- The notch is reserved even in fullscreen (hypr/notch.lua)
+require("hypr.notch")

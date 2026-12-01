@@ -613,7 +613,11 @@ Item {
         var tops = Hyprland.toplevels.values
         for (var i = 0; i < tops.length; i++) {
           var t = tops[i]
-          if (t && t.workspace && t.workspace.id === ws.id && t.lastIpcObject && (Number(t.lastIpcObject.fullscreen) & 2) !== 0) return true
+          // Real fullscreen, or the app-side fullscreen hypr/notch.lua uses
+          // to keep a fullscreen window below the notch.
+          var ipc = t && t.lastIpcObject
+          if (t.workspace && t.workspace.id === ws.id && ipc
+              && ((Number(ipc.fullscreen) & 2) !== 0 || Number(ipc.fullscreenClient) === 2)) return true
         }
         return false
       }
@@ -643,6 +647,9 @@ Item {
       // above it; the bar itself ignores reserved space.
       PanelWindow {
         screen: screenScope.modelData
+        // Steps aside with the bar under fullscreen, so the window gets the
+        // bottom back (the notch's top reserve is Hyprland's own, and stays).
+        visible: !screenScope.hidden
         anchors { bottom: true; left: true; right: true }
         implicitHeight: 1
         color: "transparent"
