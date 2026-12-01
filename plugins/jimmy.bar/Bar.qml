@@ -109,9 +109,10 @@ Item {
   // No island backgrounds or borders (2026-11-30): the bar is its elements
   // over the black top bar, with a thin 1px gray rule along the bottom edge.
   readonly property real ruleGray: num("bar.rule-gray", 0.24)
-  // The scallop around the open tray starts this far outside each side of it
-  // and sweeps down in a smooth curve to the line below the tray.
-  readonly property real scallopSweep: num("bar.scallop-sweep", 18)
+  // The swoop around the open tray: one long curve per side, starting this
+  // far outside the tray and easing down to the line below it, finishing
+  // bandSpacing inside the tray's edge, clear of its first icon.
+  readonly property real scallopSweep: num("bar.scallop-sweep", 20)
   readonly property color ruleColor: Qt.rgba(ruleGray, ruleGray, ruleGray, 1)
   readonly property color ink: Commons.Color.foreground
   readonly property color quiet: Util.alpha(Commons.Color.foreground, quietAlpha)
@@ -718,9 +719,10 @@ Item {
           z: -1
         }
 
-        // The open tray's black, with sweeping flares: from bar.scallop-sweep
-        // outside each side of the tray the bar's edge curves down to the line
-        // below the tray, with no square corner. It tracks the tray's slide
+        // The open tray's black, shaped by the swoop: from bar.scallop-sweep
+        // outside each side of the tray, one long even curve eases the bar's
+        // edge down to the line below the tray (no bend, no straight drop, no
+        // square corner), and the same back up. It tracks the tray's slide
         // frame by frame; the tray's own content sits above it.
         Canvas {
           id: trayFlare
@@ -742,11 +744,12 @@ Item {
             var y0 = root.barHeight - 0.5, y1 = Math.round(root.barHeight + trayH) - 0.5
             var x0 = Math.round(trayX), x1 = Math.round(trayX + trayW), sw = root.scallopSweep
             ctx.beginPath()
+            var inside = root.bandSpacing, half = (sw + inside) / 2
             ctx.moveTo(x0 - sw, y0 - 1)
             ctx.lineTo(x0 - sw, y0)
-            ctx.bezierCurveTo(x0 - sw * 0.4, y0, x0 - sw * 0.6, y1, x0, y1)
-            ctx.lineTo(x1, y1)
-            ctx.bezierCurveTo(x1 + sw * 0.6, y1, x1 + sw * 0.4, y0, x1 + sw, y0)
+            ctx.bezierCurveTo(x0 - sw + half, y0, x0 - sw + half, y1, x0 + inside, y1)
+            ctx.lineTo(x1 - inside, y1)
+            ctx.bezierCurveTo(x1 - inside + half, y1, x1 - inside + half, y0, x1 + sw, y0)
             ctx.lineTo(x1 + sw, y0 - 1)
             ctx.closePath()
             ctx.fillStyle = "#000000"
@@ -782,10 +785,11 @@ Item {
               var x0 = Math.round(trayX), x1 = Math.round(trayX + trayW), sw = sweep
               var y1 = Math.round(root.barHeight + trayH) - 0.5
               ctx.moveTo(0, y0)
+              var inside = root.bandSpacing, half = (sw + inside) / 2
               ctx.lineTo(x0 - sw, y0)
-              ctx.bezierCurveTo(x0 - sw * 0.4, y0, x0 - sw * 0.6, y1, x0, y1)
-              ctx.lineTo(x1, y1)
-              ctx.bezierCurveTo(x1 + sw * 0.6, y1, x1 + sw * 0.4, y0, x1 + sw, y0)
+              ctx.bezierCurveTo(x0 - sw + half, y0, x0 - sw + half, y1, x0 + inside, y1)
+              ctx.lineTo(x1 - inside, y1)
+              ctx.bezierCurveTo(x1 - inside + half, y1, x1 - inside + half, y0, x1 + sw, y0)
               ctx.lineTo(width, y0)
             } else {
               ctx.moveTo(0, y0)
