@@ -8,9 +8,8 @@ local omarchy_monitor_scale = "auto"
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = omarchy_monitor_scale })
 -- eDP-1 is the 16" notch MacBook panel. Its cutout is 64 physical rows
 -- (/usr/share/omarchy-platform/display-cutouts.json) = 32 logical px at
--- scale 2, so reserve 32 at the top: windows start below the camera notch.
--- The bar sits at the bottom (2026-11-30) and jimmy.bar reserves its own
--- depth there.
+-- scale 2, so reserve 32 at the top: the 32px black top bar and camera notch
+-- occupy those rows (2026-12-01), and windows start below them.
 hl.monitor({
   output = "eDP-1",
   mode = "preferred",

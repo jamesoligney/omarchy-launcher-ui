@@ -43,7 +43,7 @@ Item {
   // Read back by the shell and other plugins.
   readonly property int barSize: barHeight
   property bool barHidden: false
-  readonly property string position: "bottom"
+  readonly property string position: "top"
   readonly property var screenBarSizes: ({})
 
   // ---------------------------------------------------------------- tokens
@@ -73,11 +73,14 @@ Item {
   // test on top of the measured centring (2026-11-30).
   readonly property real primaryNudge: num("primary.nudge-y", 0)
   readonly property int notchWidth: num("notch.width", 190)
-  // The left island's padding from the screen edge and from the notch.
+  // The left island's padding from the screen edge and from the notch, and
+  // the gap between the far-left workspaces island and the tray island.
   readonly property int leftPadding: num("island.left-padding", 30)
+  readonly property int leftGap: num("island.left-gap", 24)
   // The left ear's single row runs a little larger than its widgets' own
   // size (island.left-scale), scaled as one so its spacing stays in step.
   readonly property real leftScale: num("island.left-scale", 1.2)
+  readonly property int quickSlideMs: num("quick.slide-ms", 160)
   // The second level: the gap between its groups and lights, and between
   // stock widgets (their slots carry their own padding).
   readonly property int bandSpacing: num("band.spacing", 10)
@@ -98,8 +101,8 @@ Item {
   }
   readonly property var agentIds: Tokens.str(tokens, "agents.ids", "claude,opencode,grok").split(",").map(function(s) { return s.trim() }).filter(function(s) { return s !== "" })
   readonly property int islandHeight: barHeight - 2 * islandGap
-  // The left ear's two levels split the island height.
-  readonly property int levelHeight: Math.floor(islandHeight / 2)
+  // In the 32px top bar (2026-12-01), elements are 27px tall, centred (2.5px above and below).
+  readonly property int levelHeight: 27
 
   // Same glass as the launcher and pickers ([launcher] tokens).
   readonly property color islandColor: Util.alpha(Commons.Color.background, num("launcher.panel-background-alpha", 0.70))
@@ -131,6 +134,7 @@ Item {
     font: primaryFont.font
     text: root.clockText(clock.date)
   }
+  readonly property int weatherArtHeight: num("primary.art-height", 27)
   readonly property real inkHeight: primaryInk.tightBoundingRect.height
   readonly property real inkOffset: primaryFont.height / 2 - primaryFont.ascent
     - primaryInk.tightBoundingRect.y - primaryInk.tightBoundingRect.height / 2
@@ -324,7 +328,8 @@ Item {
           peaks: Object.keys(root.agentRecords).map(function(id) { return id + " " + root.peakOf(root.agentRecords[id]) }) },
         leader: root.leaderActive,
         silenced: root.silenced,
-        quick: { open: root.quickOpen, keyboard: root.quickKeyboard, index: root.quickIndex, key: root.quickCurrentKey,
+        metrics: { inkHeight: root.inkHeight, inkOffset: root.inkOffset, weatherArtHeight: root.weatherArtHeight },
+        quick: { open: root.quickOpen, keyboard: root.quickKeyboard, hovered: root.trayHovered, index: root.quickIndex, key: root.quickCurrentKey,
           items: root.qItems.map(function(it) { return it.key }) },
         band: root.band,
         inventory: root.inventoryIds.map(function(id) { return id + " " + (root.hosts[id] ? Math.round(root.hosts[id].implicitWidth) : "not loaded") }),
@@ -346,18 +351,20 @@ Item {
   // Panels for the status island's lights drop from the status island.
   // Locus is hosted here so its panel is adopted and its stock arc icon is dropped from inventoryIds.
   readonly property var statusHostIds: ["omarchy.network", "omarchy.bluetooth", "omarchy.microphone", "omarchy.agents", "io.github.cwilliams5.locus"]
-  // Shown in the left ear's lower level: every other widget the bar layout
+  // Shown in the sliding tray: every other widget the bar layout
   // (shell.json bar.layout, all sections) configures, in layout order. Only
   // what the bar already draws its own way, and dividers, are left out.
+  // Audio (omarchy.audio) is shown out on the primary tray island, not hidden.
   readonly property var drawnIds: ["omarchy.clock", "omarchy.weather", "jimmy.weather", "omarchy.power", "jimmy.workspaces",
     "omarchy.workspaces", "jimmy.active-window", "omarchy.active-window", "io.github.nikhill-666.divider"]
+  readonly property var primaryWidgetIds: ["omarchy.audio"]
   readonly property var inventoryIds: {
     var layout = barConfig && barConfig.layout ? barConfig.layout : {}, out = []
     for (var section in layout) {
       var list = layout[section] || []
       for (var i = 0; i < list.length; i++) {
         var id = list[i] && typeof list[i] === "object" ? list[i].id : list[i]
-        if (id && drawnIds.indexOf(id) < 0 && statusHostIds.indexOf(id) < 0 && out.indexOf(id) < 0) out.push(id)
+        if (id && drawnIds.indexOf(id) < 0 && statusHostIds.indexOf(id) < 0 && primaryWidgetIds.indexOf(id) < 0 && out.indexOf(id) < 0) out.push(id)
       }
     }
     return out
@@ -532,23 +539,25 @@ Item {
     onClicked: root.toggleBarWidget(target)
   }
 
-  // ------------------------------------------------- quick group (Q)
-  // Super+D then Q (or Super+Ctrl+Q): group shortcut for icons touched
-  // occasionally. Navigated with Left/Right arrow keys, Enter to open/toggle,
-  // Esc to close.
+  // ------------------------------------------------- quick group (Q) & sliding tray
+  // Super+D then Q (or Super+Ctrl+Q), or hovering the tray island: opens the
+  // sliding tray below the tray island. Navigated with Left/Right arrow keys,
+  // Enter to open/toggle, Esc to close.
   // Group members:
-  // 1. Inventory icons at the left ear bottom row: audio, Superwhisper,
-  //    Omapop, FX, scratchpad, Matrix Screens, Monitor, Tricky Tiles, Menu
-  // 2. Quick tiles at the end of the row: Stay Awake, Silence, Reminder, Locus
-  // (Excludes icons with their own Super+D letter: N, T, M, A, C, B, 1-9)
+  // 1. Primary audio widget (omarchy.audio, out on the tray island)
+  // 2. Hidden inventory icons in the sliding tray: Superwhisper, Omapop, FX,
+  //    scratchpad, Matrix Screens, Monitor, Tricky Tiles, Menu
+  // 3. Agents / AI mark (omarchy.agents) and quick tiles in the sliding tray:
+  //    Stay Awake, Silence, Reminder, Locus
   readonly property var qItems: {
-    var out = []
+    var out = [{ key: "omarchy.audio", type: "widget" }]
     for (var i = 0; i < root.inventoryIds.length; i++) {
       var id = root.inventoryIds[i]
       if (root.statusHostIds.indexOf(id) < 0 && root.drawnIds.indexOf(id) < 0) {
         out.push({ key: id, type: "widget" })
       }
     }
+    out.push({ key: "omarchy.agents", type: "widget" })
     out.push({ key: "stay", type: "stay" })
     out.push({ key: "silence", type: "silence" })
     out.push({ key: "reminder", type: "reminder" })
@@ -559,14 +568,29 @@ Item {
 
   property bool quickOpen: false
   property bool quickKeyboard: false
+  property bool hoverTray: false
+  property bool hoverSlidingTray: false
+  readonly property bool trayHovered: hoverTray || hoverSlidingTray
+  onTrayHoveredChanged: trayHoverTimer.restart()
   property int quickIndex: 0
+
+  Timer {
+    id: trayHoverTimer
+    interval: root.quickOpen ? 260 : 120
+    onTriggered: {
+      if (root.trayHovered && !root.quickOpen) root.openQuick(false)
+      else if (!root.trayHovered && root.quickOpen && !root.quickKeyboard) root.closeQuick()
+    }
+  }
 
   function runQuick(item) {
     if (!item) return
     if (item.type === "stay") {
       root.toggleStayAwake()
+      root.closeQuick()
     } else if (item.type === "silence") {
       root.toggleSilence()
+      root.closeQuick()
     } else if (item.type === "reminder") {
       root.closeQuick()
       Quickshell.execDetached(["omarchy-shell", "shell", "summon", "jimmy.reminders", "{}"])
@@ -581,11 +605,7 @@ Item {
 
   function openQuick(keyboard) {
     root.quickKeyboard = keyboard
-    var idx = -1
-    for (var i = 0; i < root.qItems.length; i++) {
-      if (root.qItems[i].key === "stay") { idx = i; break }
-    }
-    root.quickIndex = idx >= 0 ? idx : 0
+    root.quickIndex = root.qItems.length > 1 ? 1 : 0
     root.quickOpen = true
   }
 
@@ -642,20 +662,18 @@ Item {
         onTriggered: screenScope.hidden = screenScope.underFullscreen
       }
 
-      // The bar sits on the bottom edge (2026-11-30). This invisible,
-      // click-through strip reserves its depth, bar.height, so windows end
-      // above it; the bar itself ignores reserved space.
+      // Top bar back (2026-12-01): 32px black across the top. On eDP-1 the
+      // 32px top reserve comes from hypr/monitors.lua (notch cutout), so
+      // exclusiveZone here is 0 on notched screens and bar.height elsewhere.
       PanelWindow {
         screen: screenScope.modelData
-        // Steps aside with the bar under fullscreen, so the window gets the
-        // bottom back (the notch's top reserve is Hyprland's own, and stays).
         visible: !screenScope.hidden
-        anchors { bottom: true; left: true; right: true }
+        anchors { top: true; left: true; right: true }
         implicitHeight: 1
         color: "transparent"
         mask: Region {}
         exclusionMode: ExclusionMode.Normal
-        exclusiveZone: root.barHeight
+        exclusiveZone: Math.max(0, root.barHeight - (screenScope.notched ? root.notchHeight : 0))
         WlrLayershell.namespace: "jimmy-bar-reserve"
         WlrLayershell.layer: WlrLayer.Bottom
       }
@@ -664,18 +682,36 @@ Item {
         id: window
         screen: screenScope.modelData
         visible: !screenScope.hidden
-        // No notch at the bottom: the ears are the screen's two halves.
-        readonly property var ears: BarGeometry.ears(width, false, root.tokens)
+        readonly property var ears: BarGeometry.ears(width, screenScope.notched, root.tokens)
         readonly property var monitor: screenScope.monitor
 
-        anchors { bottom: true; left: true; right: true }
-        implicitHeight: root.barHeight
-        mask: Region { item: barInput }
+        anchors { top: true; left: true; right: true }
+        // Grow downward when the sliding tray opens or leader letters overhang.
+        implicitHeight: root.barHeight + Math.max(root.showHints ? root.hintSize : 0, root.quickOpen ? root.barHeight : 0)
+        mask: Region {
+          item: barInput
+          Region { item: slidingTrayMask }
+        }
         Item { id: barInput; width: window.width; height: root.barHeight }
+        Item {
+          id: slidingTrayMask
+          x: slidingTray.x
+          y: slidingTray.y
+          width: root.quickOpen ? slidingTray.width : 0
+          height: root.quickOpen ? slidingTray.height : 0
+        }
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "jimmy-bar"
         WlrLayershell.keyboardFocus: root.quickOpen && root.quickKeyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+        // Permanent 32px solid black top bar across the entire width (hides the notch).
+        Rectangle {
+          width: window.width
+          height: root.barHeight
+          color: "#000000"
+          z: -1
+        }
 
         // Keys for the Q group while it has focus.
         Item {
@@ -712,13 +748,14 @@ Item {
 
 
 
-        // --------------------------------------------- workspaces, centre
-        // Occupied + active workspaces (accent when active), centred on the
-        // screen, on the same level as the ears. Click one to go to it;
+        // --------------------------------------------- far left: workspaces
+        // Occupied + active workspaces (accent when active), far left island,
+        // leftmost thing on the bar, centred vertically in the 32px bar.
+        // Chips 28 wide, 2px gap, row width 30n-2. Click one to go to it;
         // leader Super+D then 1-9 also works.
         Island {
           id: workspaceIsland
-          x: Math.round((window.width - width) / 2)
+          x: root.leftPadding
           y: root.islandGap
           height: root.islandHeight
           padding: 0
@@ -731,7 +768,7 @@ Item {
               Rectangle {
                 required property var modelData
                 width: Math.max(28, slotLabel.implicitWidth + 10)
-                height: 28
+                height: 27
                 radius: root.islandRadius - 4
                 color: modelData.active ? Util.alpha(root.accent, 0.22) : "transparent"
                 Label {
@@ -797,8 +834,8 @@ Item {
             WeatherIcon {
               id: weatherGlyph
               key: root.weatherIcon
-              // Its visible art exactly as tall as the time's ink.
-              artHeight: root.inkHeight
+              // Visible art at 27px (2.5px padding above and below in the 32px bar).
+              artHeight: root.weatherArtHeight
               color: root.quiet
               opacity: weatherStaleness.state === "fresh" ? 1 : 0.5
             }
@@ -828,27 +865,21 @@ Item {
 
         }
 
-        // ------------------------------------------------------- left ear
-        // One tier (2026-11-30): everything else the bar has (inventoryIds,
-        // each widget drawing itself at the level's height), then Wi-Fi,
-        // Bluetooth, mic, agents and the quick tiles, in one tight row
-        // centred in the left ear and scaled by island.left-scale. Not
-        // trimmed to fit: status: band reports its width against the ear.
+        // ------------------------------------------------------- next island: tray
+        // Separate island to the right of the workspaces island, separated by
+        // leftGap so either island can move on its own. Primary tray icons out:
+        // Wi-Fi (N), Bluetooth (T), sound / audio, mic (M), in that order,
+        // centred vertically in the 32px bar. Hovering (or Super+D then Q)
+        // slides out the hidden tray icons below.
         Island {
           id: statusIsland
-          x: Math.round(window.ears.leftCenter - width / 2)
+          x: workspaceIsland.x + workspaceIsland.width + root.leftGap
           y: root.islandGap
           height: root.islandHeight
-          scale: root.leftScale
           padding: 0
-          gap: root.bandSpacing
-          Hosts {
-            anchors.verticalCenter: parent.verticalCenter
-            shown: true
-            size: root.levelHeight
-            spacing: root.bandWidgetSpacing
-            ids: root.inventoryIds
-          }
+          gap: root.statusSpacing
+          HoverHandler { onHoveredChanged: root.hoverTray = hovered }
+
           StatusLight {
             target: "omarchy.network"
             text: root.netIcon
@@ -863,104 +894,183 @@ Item {
             dim: root.btOn ? 1 : 0.45
             Hint { text: "T"; line: statusIsland.height }
           }
+          Hosts {
+            anchors.verticalCenter: parent.verticalCenter
+            shown: true
+            size: root.levelHeight
+            spacing: 0
+            ids: root.primaryWidgetIds
+          }
           StatusLight {
             text: root.micMuted ? "󰍭" : "󰍬"
             color: root.micInUse ? root.accent : root.quiet
             dim: root.micInUse ? 1 : 0.45
             onTapped: { var mic = root.hosts["omarchy.microphone"]; if (mic && mic.toggleMute) mic.toggleMute() }
             Hint { text: "M"; line: statusIsland.height }
+            // Leader hint Q sits on the tray island so Super+D shows Q for the sliding tray.
+            Text {
+              visible: root.showHints && root.leaderActive
+              x: parent.width + 6
+              y: Math.round((statusIsland.height + parent.height) / 2 - height + root.hintNudge)
+              z: 10
+              text: "Q"
+              color: root.accent
+              font.family: root.fontFamily
+              font.pixelSize: root.hintSize
+              font.features: { "tnum": 1 }
+            }
           }
-          // Agents: plain for now, like the other lights at rest: quiet at
-          // 60%, always. Running and limits show in the agents panel and in
-          // status until model activity gets its own design.
-          StatusLight {
-            target: "omarchy.agents"
-            text: "\udb81\ude74"
-            color: root.quiet
-            dim: 0.6
-            Hint { text: "A"; line: statusIsland.height }
+        }
+
+        // ------------------------------------------------------- sliding tray
+        // All other tray icons hidden at rest: inventory widgets (Superwhisper,
+        // Omapop, FX, scratchpad, Matrix Screens, Monitor, Tricky Tiles,
+        // jimmy.menu), agents / AI mark (A), and quick tiles (Stay Awake,
+        // Silence, Reminder, Locus). Solid black matching the bar, no border,
+        // same element size, sliding out downward below the tray island.
+        Item {
+          id: slidingTray
+          x: statusIsland.x
+          y: root.barHeight
+          width: slidingTrayRow.implicitWidth + 2 * root.bandSpacing
+          height: root.quickOpen ? root.barHeight : 0
+          clip: true
+          opacity: root.quickOpen ? 1 : 0
+          Behavior on height { NumberAnimation { duration: root.quickSlideMs; easing.type: Easing.OutCubic } }
+          Behavior on opacity { NumberAnimation { duration: root.quickSlideMs } }
+          HoverHandler { onHoveredChanged: root.hoverSlidingTray = hovered }
+
+          Rectangle {
+            anchors.fill: parent
+            color: "#000000"
           }
 
-          // Quick tiles: Stay Awake, Silence Notifications, SetReminder, Locus
-          StatusLight {
-            text: "\udb80\udd76"
-            color: root.stayAwake ? root.accent : root.quiet
-            dim: root.stayAwake ? 1 : 0.45
-            onTapped: root.toggleStayAwake()
-            Rectangle {
-              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "stay"
-              anchors.centerIn: parent
-              width: parent.width + 8
-              height: parent.height - 4
-              radius: root.islandRadius - 4
-              color: "transparent"
-              border.width: 1
-              border.color: root.accent
+          Row {
+            id: slidingTrayRow
+            x: root.bandSpacing
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: root.bandSpacing
+
+            Hosts {
+              anchors.verticalCenter: parent.verticalCenter
+              shown: true
+              size: root.levelHeight
+              spacing: root.bandWidgetSpacing
+              ids: root.inventoryIds
             }
-            Hint { text: "Q"; line: statusIsland.height }
-          }
-          StatusLight {
-            text: "\udb80\udc9b"
-            color: root.silenced ? root.accent : root.quiet
-            dim: root.silenced ? 1 : 0.45
-            onTapped: root.toggleSilence()
-            Rectangle {
-              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "silence"
-              anchors.centerIn: parent
-              width: parent.width + 8
-              height: parent.height - 4
-              radius: root.islandRadius - 4
-              color: "transparent"
-              border.width: 1
-              border.color: root.accent
+
+            // Agents / AI mark
+            StatusLight {
+              target: "omarchy.agents"
+              text: "\udb81\ude74"
+              color: root.quiet
+              dim: 0.6
+              onTapped: root.closeQuick()
+              Rectangle {
+                visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "omarchy.agents"
+                anchors.centerIn: parent
+                width: parent.width + 8
+                height: parent.height - 4
+                radius: root.islandRadius - 4
+                color: "transparent"
+                border.width: 1
+                border.color: root.accent
+              }
+              Hint { text: "A"; line: root.barHeight }
             }
-          }
-          StatusLight {
-            text: "\udb80\udc20"
-            color: root.quiet
-            dim: 0.45
-            onTapped: Quickshell.execDetached(["omarchy-shell", "shell", "summon", "jimmy.reminders", "{}"])
-            Rectangle {
-              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "reminder"
-              anchors.centerIn: parent
-              width: parent.width + 8
-              height: parent.height - 4
-              radius: root.islandRadius - 4
-              color: "transparent"
-              border.width: 1
-              border.color: root.accent
+
+            // Quick tiles: Stay Awake, Silence Notifications, SetReminder, Locus
+            StatusLight {
+              text: "\udb80\udd76"
+              color: root.stayAwake ? root.accent : root.quiet
+              dim: root.stayAwake ? 1 : 0.45
+              onTapped: { root.toggleStayAwake(); root.closeQuick() }
+              Rectangle {
+                visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "stay"
+                anchors.centerIn: parent
+                width: parent.width + 8
+                height: parent.height - 4
+                radius: root.islandRadius - 4
+                color: "transparent"
+                border.width: 1
+                border.color: root.accent
+              }
             }
-          }
-          StatusLight {
-            text: "\udb81\udd94"
-            color: root.quiet
-            dim: 0.45
-            onTapped: root.toggleBarWidget("io.github.cwilliams5.locus")
-            Rectangle {
-              visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "locus"
-              anchors.centerIn: parent
-              width: parent.width + 8
-              height: parent.height - 4
-              radius: root.islandRadius - 4
-              color: "transparent"
-              border.width: 1
-              border.color: root.accent
+            StatusLight {
+              text: "\udb80\udc9b"
+              color: root.silenced ? root.accent : root.quiet
+              dim: root.silenced ? 1 : 0.45
+              onTapped: { root.toggleSilence(); root.closeQuick() }
+              Rectangle {
+                visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "silence"
+                anchors.centerIn: parent
+                width: parent.width + 8
+                height: parent.height - 4
+                radius: root.islandRadius - 4
+                color: "transparent"
+                border.width: 1
+                border.color: root.accent
+              }
+            }
+            StatusLight {
+              text: "\udb80\udc20"
+              color: root.quiet
+              dim: 0.45
+              onTapped: {
+                root.closeQuick()
+                Quickshell.execDetached(["omarchy-shell", "shell", "summon", "jimmy.reminders", "{}"])
+              }
+              Rectangle {
+                visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "reminder"
+                anchors.centerIn: parent
+                width: parent.width + 8
+                height: parent.height - 4
+                radius: root.islandRadius - 4
+                color: "transparent"
+                border.width: 1
+                border.color: root.accent
+              }
+            }
+            StatusLight {
+              text: "\udb81\udd94"
+              color: root.quiet
+              dim: 0.45
+              onTapped: {
+                root.closeQuick()
+                root.toggleBarWidget("io.github.cwilliams5.locus")
+              }
+              Rectangle {
+                visible: root.quickOpen && root.quickKeyboard && root.quickCurrentKey === "locus"
+                anchors.centerIn: parent
+                width: parent.width + 8
+                height: parent.height - 4
+                radius: root.islandRadius - 4
+                color: "transparent"
+                border.width: 1
+                border.color: root.accent
+              }
             }
           }
         }
         // Publish the islands' live centres for the toasts, notifications
         // and cards that hang from them (jimmy.shared/BarLayout).
         Binding { target: BarLayout; property: "rightCenter"; value: rightIsland.x + rightIsland.width / 2 }
-        Binding { target: BarLayout; property: "leftCenter"; value: window.ears.leftCenter }
-        // Where the bar is, so what hangs from it grows the right way.
-        Binding { target: BarLayout; property: "bottom"; value: true }
+        Binding { target: BarLayout; property: "leftCenter"; value: statusIsland.x + statusIsland.width / 2 }
+        // Where the bar is, so what hangs from it grows downward from the top bar.
+        Binding { target: BarLayout; property: "bottom"; value: false }
         Binding { target: BarLayout; property: "depth"; value: root.barHeight }
         Binding { target: BarLayout; property: "inset"; value: root.islandGap }
         Binding {
           target: root
           property: "band"
-          value: ({ width: Math.round(statusIsland.width * root.leftScale),
-            room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding) })
+          value: ({
+            workspacesX: Math.round(workspaceIsland.x),
+            workspacesWidth: Math.round(workspaceIsland.width),
+            trayX: Math.round(statusIsland.x),
+            trayWidth: Math.round(statusIsland.width),
+            slidingWidth: Math.round(slidingTray.width),
+            room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding)
+          })
         }
 
         // Hosted stock panel widgets: invisible, under the island that holds
@@ -1005,6 +1115,9 @@ Item {
             if ("moduleName" in item) item.moduleName = modelData
             if ("settings" in item) item.settings = root.entrySettings(modelData)
             if (modelData === root.weatherId) root.weatherLoader = root.loaderIn(item)
+            if (item && item.openedChanged && root.inventoryIds.indexOf(modelData) >= 0) {
+              item.openedChanged.connect(function() { if (item.opened) root.closeQuick() })
+            }
             var next = Object.assign({}, root.hosts)
             next[modelData] = item
             if (modelData === root.weatherId) next["omarchy.weather"] = item

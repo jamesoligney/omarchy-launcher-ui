@@ -3,11 +3,9 @@
 # eDP-1 so top and bottom reserved space are identical (see hypr/monitors.lua).
 [bar]
 size-horizontal = 32
-# The bar's depth, on the bottom edge (2026-11-30): 56 (the weather art,
-# about 48, plus 4 above and below), trimmed 5 top and 5 bottom to 46. Also
-# the bottom reserve; windows end above it.
-height                   = 46
-# No island backgrounds or borders (2026-11-30): elements over the wallpaper.
+# Top bar back (2026-12-01): 32px deep, solid black, permanent 32px top
+# reserve across the top (matches the notch cutout on eDP-1).
+height                   = 32
 tint                     = 0.0
 
 # Launcher design tokens (phase 1 of the shell-wide refresh).
@@ -82,6 +80,8 @@ padding-x                = 36
 spacing                  = 38
 # Top bar v2: the left island's padding from the screen edge and the notch.
 left-padding             = 30
+# Gap between the far-left workspaces island and the tray island next to it.
+left-gap                 = 24
 # The left ear's single row, scaled as one (2026-11-30: "ever so slightly").
 left-scale               = 1.12
 # Faint static accent glow around every island-language outline (islands,
@@ -110,13 +110,13 @@ widget-spacing           = 0
 [primary]
 # The right ear's primaries (time, battery %, weather), larger than the rest.
 # 2026-11-30: time and battery at 40px SF Compact Display Black at 30% opacity,
-# no outline. The weather icon has no size of its own (2026-11-30): its
-# visible art is exactly the time's ink height, centred like the text.
+# no outline. The weather icon's visible art is 27px (centred in the 32px bar,
+# 2.5px padding above/below, nudge-y = 0).
 text-size                = 40
+art-height               = 27
 weight                   = 900
 alpha                    = 0.30
-# The whole right ear's vertical nudge, negative is up (2026-11-30 look test).
-nudge-y                  = -4
+nudge-y                  = 0
 
 [status]
 # Spacing between the left ear's status lights (and its top level's
