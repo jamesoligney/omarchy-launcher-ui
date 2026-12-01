@@ -787,14 +787,25 @@ Item {
           }
         }
 
-        Island {
+        // --------------------------------------------------- right ear: span
+        // Clock at the left edge of the right ear, weather at the right edge
+        // of the right ear, battery in the middle, equidistant (equal gaps
+        // between clock-battery and battery-weather), spanning the entirety of
+        // the right ear (from notch edge + leftPadding to screen edge - leftPadding).
+        Item {
           id: rightIsland
-          centerX: window.ears.rightCenter
-          maxWidth: window.ears.maxIslandWidth
+          readonly property real earLeft: window.width - 2 * window.ears.leftCenter + root.leftPadding
+          readonly property real earRight: window.width - root.leftPadding
+          x: Math.round(earLeft)
           y: root.islandGap + root.primaryNudge
+          width: Math.max(0, Math.round(earRight - earLeft))
+          height: root.islandHeight
+          readonly property real spanGap: Math.max(0, (width - clockLabel.implicitWidth - (batteryLabel.visible ? batteryLabel.implicitWidth : 0) - (weatherItem.visible ? weatherItem.implicitWidth : 0)) / 2)
 
-          // Time, nearest the notch. Click: calendar.
+          // Time, at the left edge of the right ear. Click: calendar.
           Label {
+            id: clockLabel
+            x: 0
             height: root.islandHeight
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: root.primaryText
@@ -806,9 +817,12 @@ Item {
             Hint { text: "C" }
           }
 
-          // Battery: the number only. Accent while plugged in, neutral on
-          // battery, amber at battery.low and red at battery.critical.
+          // Battery: the number only, equidistant between clock and weather.
+          // Accent while plugged in, neutral on battery, amber at battery.low
+          // and red at battery.critical.
           Label {
+            id: batteryLabel
+            x: Math.round(clockLabel.implicitWidth + rightIsland.spanGap)
             visible: root.batteryPercent >= 0
             font.pixelSize: root.primaryText
             font.weight: root.primaryWeight
@@ -824,9 +838,12 @@ Item {
             Sparks { running: root.charging && window.visible; onFired: { root.sparks++; root.sparkSides = sides } }
           }
 
-          // Weather, icon only, its art the time's height and centred like
-          // the text. Fresh / stale (dim) / offline (dim + mark).
+          // Weather, icon only, at the right edge of the right ear, its art
+          // the time's height and centred like the text. Fresh / stale (dim) /
+          // offline (dim + mark).
           Item {
+            id: weatherItem
+            x: Math.round(rightIsland.width - implicitWidth)
             anchors.verticalCenter: parent.verticalCenter
             implicitWidth: weatherGlyph.width + (offlineMark.visible ? offlineMark.implicitWidth : 0)
             implicitHeight: weatherGlyph.height
@@ -851,29 +868,32 @@ Item {
             Hint { text: "W" }
           }
 
-          // Contextual lights: only while on (the mic lives in the status
-          // island now, persistent).
-          Light { on: root.remoteActive; text: "󰢹"; color: root.urgent }
-          Light {
-            on: root.recording; text: "󰻂"; color: root.urgent
-            MouseArea {
-              anchors.fill: parent
-              cursorShape: Qt.PointingHandCursor
-              onClicked: Quickshell.execDetached(["omarchy-capture-screenrecording", "--stop-recording"])
+          // Contextual lights: only while on.
+          Row {
+            anchors.right: weatherItem.left
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 8
+            Light { on: root.remoteActive; text: "󰢹"; color: root.urgent }
+            Light {
+              on: root.recording; text: "󰻂"; color: root.urgent
+              MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Quickshell.execDetached(["omarchy-capture-screenrecording", "--stop-recording"])
+              }
             }
           }
-
         }
 
-        // ------------------------------------------------------- next island: tray
-        // Separate island to the right of the workspaces island, separated by
-        // leftGap so either island can move on its own. Primary tray icons out:
-        // Wi-Fi (N), Bluetooth (T), sound / audio, mic (M), in that order,
-        // centred vertically in the 32px bar. Hovering (or Super+D then Q)
-        // slides out the hidden tray icons below.
+        // --------------------------------------------- right of left ear: tray
+        // Anchored to the right side of the left ear (2 * leftCenter - leftPadding)
+        // so its x position — and the drop-down tray under it — stays fixed
+        // when the workspaces island on the far left grows or shrinks.
+        // Primary tray icons out: Wi-Fi (N), Bluetooth (T), sound / audio, mic (M).
         Island {
           id: statusIsland
-          x: workspaceIsland.x + workspaceIsland.width + root.leftGap
+          x: Math.round(2 * window.ears.leftCenter - root.leftPadding - width)
           y: root.islandGap
           height: root.islandHeight
           padding: 0
@@ -930,7 +950,7 @@ Item {
         // same element size, sliding out downward below the tray island.
         Item {
           id: slidingTray
-          x: statusIsland.x
+          x: Math.round(statusIsland.x + statusIsland.width - width)
           y: root.barHeight
           width: slidingTrayRow.implicitWidth + 2 * root.bandSpacing
           height: root.quickOpen ? root.barHeight : 0
@@ -1067,8 +1087,19 @@ Item {
             workspacesX: Math.round(workspaceIsland.x),
             workspacesWidth: Math.round(workspaceIsland.width),
             trayX: Math.round(statusIsland.x),
+            trayRight: Math.round(statusIsland.x + statusIsland.width),
             trayWidth: Math.round(statusIsland.width),
+            slidingX: Math.round(slidingTray.x),
             slidingWidth: Math.round(slidingTray.width),
+            rightEarX: Math.round(rightIsland.x),
+            rightEarWidth: Math.round(rightIsland.width),
+            rightSpanGap: Math.round(rightIsland.spanGap * 10) / 10,
+            clockX: Math.round(rightIsland.x + clockLabel.x),
+            clockWidth: Math.round(clockLabel.implicitWidth),
+            batteryX: Math.round(rightIsland.x + batteryLabel.x),
+            batteryWidth: Math.round(batteryLabel.implicitWidth),
+            weatherX: Math.round(rightIsland.x + weatherItem.x),
+            weatherWidth: Math.round(weatherItem.implicitWidth),
             room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding)
           })
         }
