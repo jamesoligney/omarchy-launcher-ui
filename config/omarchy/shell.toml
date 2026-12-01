@@ -115,6 +115,8 @@ widget-spacing           = 0
 text-size                = 40
 weight                   = 900
 alpha                    = 0.30
+# The whole right ear's vertical nudge, negative is up (2026-11-30 look test).
+nudge-y                  = -4
 
 [status]
 # Spacing between the left ear's status lights (and its top level's

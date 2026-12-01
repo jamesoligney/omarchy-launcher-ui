@@ -69,6 +69,9 @@ Item {
   readonly property int primaryText: num("primary.text-size", 26)
   readonly property int primaryWeight: num("primary.weight", 400)
   readonly property real primaryAlpha: num("primary.alpha", 1)
+  // The right ear moves as one by primary.nudge-y (negative is up): a look
+  // test on top of the measured centring (2026-11-30).
+  readonly property real primaryNudge: num("primary.nudge-y", 0)
   readonly property int notchWidth: num("notch.width", 190)
   // The left island's padding from the screen edge and from the notch.
   readonly property int leftPadding: num("island.left-padding", 30)
@@ -744,6 +747,7 @@ Item {
           id: rightIsland
           centerX: window.ears.rightCenter
           maxWidth: window.ears.maxIslandWidth
+          y: root.islandGap + root.primaryNudge
 
           // Time, nearest the notch. Click: calendar.
           Label {
