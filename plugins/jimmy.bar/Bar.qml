@@ -107,7 +107,9 @@ Item {
   // Same glass as the launcher and pickers ([launcher] tokens).
   readonly property color islandColor: Util.alpha(Commons.Color.background, num("launcher.panel-background-alpha", 0.70))
   // No island backgrounds or borders (2026-11-30): the bar is its elements
-  // over the wallpaper.
+  // over the black top bar, with a thin 1px gray rule along the bottom edge.
+  readonly property real ruleGray: num("bar.rule-gray", 0.24)
+  readonly property color ruleColor: Qt.rgba(ruleGray, ruleGray, ruleGray, 1)
   readonly property color ink: Commons.Color.foreground
   readonly property color quiet: Util.alpha(Commons.Color.foreground, quietAlpha)
   readonly property color accent: Commons.Color.accent
@@ -687,7 +689,7 @@ Item {
 
         anchors { top: true; left: true; right: true }
         // Grow downward when the sliding tray opens or leader letters overhang.
-        implicitHeight: root.barHeight + Math.max(root.showHints ? root.hintSize : 0, root.quickOpen ? root.barHeight : 0)
+        implicitHeight: root.barHeight + Math.max(root.showHints ? root.hintSize : 0, slidingTray.height > 0 ? root.barHeight : 0)
         mask: Region {
           item: barInput
           Region { item: slidingTrayMask }
@@ -711,6 +713,47 @@ Item {
           height: root.barHeight
           color: "#000000"
           z: -1
+        }
+
+        // Thin gray rule (1px) along the bottom edge of the 32px black bar,
+        // scalloped to include and outline the drop-down tray when visible.
+        Canvas {
+          id: barRule
+          width: window.width
+          height: root.barHeight + slidingTray.height + 1
+          z: 5
+          property real trayX: slidingTray.x
+          property real trayW: slidingTray.width
+          property real trayH: slidingTray.height
+          property color strokeColor: root.ruleColor
+          onTrayXChanged: requestPaint()
+          onTrayWChanged: requestPaint()
+          onTrayHChanged: requestPaint()
+          onStrokeColorChanged: requestPaint()
+          onWidthChanged: requestPaint()
+          onPaint: {
+            var ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            var y0 = root.barHeight - 0.5
+            ctx.beginPath()
+            if (trayH > 0.5 && trayW > 0) {
+              var x0 = Math.round(trayX) + 0.5
+              var x1 = Math.round(trayX + trayW) - 0.5
+              var y1 = Math.round(root.barHeight + trayH) - 0.5
+              ctx.moveTo(0, y0)
+              ctx.lineTo(x0, y0)
+              ctx.lineTo(x0, y1)
+              ctx.lineTo(x1, y1)
+              ctx.lineTo(x1, y0)
+              ctx.lineTo(width, y0)
+            } else {
+              ctx.moveTo(0, y0)
+              ctx.lineTo(width, y0)
+            }
+            ctx.strokeStyle = Qt.rgba(strokeColor.r, strokeColor.g, strokeColor.b, strokeColor.a)
+            ctx.lineWidth = 1
+            ctx.stroke()
+          }
         }
 
         // Keys for the Q group while it has focus.
@@ -1100,6 +1143,8 @@ Item {
             batteryWidth: Math.round(batteryLabel.implicitWidth),
             weatherX: Math.round(rightIsland.x + weatherItem.x),
             weatherWidth: Math.round(weatherItem.implicitWidth),
+            ruleGray: root.ruleGray,
+            ruleScallop: slidingTray.height > 0.5 ? [Math.round(slidingTray.x), Math.round(root.barHeight + slidingTray.height), Math.round(slidingTray.x + slidingTray.width)] : null,
             room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding)
           })
         }
