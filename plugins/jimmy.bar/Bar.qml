@@ -109,6 +109,9 @@ Item {
   // No island backgrounds or borders (2026-11-30): the bar is its elements
   // over the black top bar, with a thin 1px gray rule along the bottom edge.
   readonly property real ruleGray: num("bar.rule-gray", 0.24)
+  // The scallop around the open tray starts this far outside each side of it
+  // and sweeps down in a smooth curve to the line below the tray.
+  readonly property real scallopSweep: num("bar.scallop-sweep", 18)
   readonly property color ruleColor: Qt.rgba(ruleGray, ruleGray, ruleGray, 1)
   readonly property color ink: Commons.Color.foreground
   readonly property color quiet: Util.alpha(Commons.Color.foreground, quietAlpha)
@@ -715,8 +718,45 @@ Item {
           z: -1
         }
 
-        // Thin gray rule (1px) along the bottom edge of the 32px black bar,
-        // scalloped to include and outline the drop-down tray when visible.
+        // The open tray's black, with sweeping flares: from bar.scallop-sweep
+        // outside each side of the tray the bar's edge curves down to the line
+        // below the tray, with no square corner. It tracks the tray's slide
+        // frame by frame; the tray's own content sits above it.
+        Canvas {
+          id: trayFlare
+          width: window.width
+          height: root.barHeight + slidingTray.height + 1
+          z: 0
+          opacity: slidingTray.opacity
+          property real trayX: slidingTray.x
+          property real trayW: slidingTray.width
+          property real trayH: slidingTray.height
+          onTrayXChanged: requestPaint()
+          onTrayWChanged: requestPaint()
+          onTrayHChanged: requestPaint()
+          onWidthChanged: requestPaint()
+          onPaint: {
+            var ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            if (trayH <= 0.5 || trayW <= 0) return
+            var y0 = root.barHeight - 0.5, y1 = Math.round(root.barHeight + trayH) - 0.5
+            var x0 = Math.round(trayX), x1 = Math.round(trayX + trayW), sw = root.scallopSweep
+            ctx.beginPath()
+            ctx.moveTo(x0 - sw, y0 - 1)
+            ctx.lineTo(x0 - sw, y0)
+            ctx.bezierCurveTo(x0 - sw * 0.4, y0, x0 - sw * 0.6, y1, x0, y1)
+            ctx.lineTo(x1, y1)
+            ctx.bezierCurveTo(x1 + sw * 0.6, y1, x1 + sw * 0.4, y0, x1 + sw, y0)
+            ctx.lineTo(x1 + sw, y0 - 1)
+            ctx.closePath()
+            ctx.fillStyle = "#000000"
+            ctx.fill()
+          }
+        }
+
+        // Thin gray rule (1px) along the bottom edge of the black bar (at
+        // y = bar.height - 0.5), following the same sweeping curve around the
+        // open tray.
         Canvas {
           id: barRule
           width: window.width
@@ -725,10 +765,12 @@ Item {
           property real trayX: slidingTray.x
           property real trayW: slidingTray.width
           property real trayH: slidingTray.height
+          property real sweep: root.scallopSweep
           property color strokeColor: root.ruleColor
           onTrayXChanged: requestPaint()
           onTrayWChanged: requestPaint()
           onTrayHChanged: requestPaint()
+          onSweepChanged: requestPaint()
           onStrokeColorChanged: requestPaint()
           onWidthChanged: requestPaint()
           onPaint: {
@@ -737,14 +779,13 @@ Item {
             var y0 = root.barHeight - 0.5
             ctx.beginPath()
             if (trayH > 0.5 && trayW > 0) {
-              var x0 = Math.round(trayX) + 0.5
-              var x1 = Math.round(trayX + trayW) - 0.5
+              var x0 = Math.round(trayX), x1 = Math.round(trayX + trayW), sw = sweep
               var y1 = Math.round(root.barHeight + trayH) - 0.5
               ctx.moveTo(0, y0)
-              ctx.lineTo(x0, y0)
-              ctx.lineTo(x0, y1)
+              ctx.lineTo(x0 - sw, y0)
+              ctx.bezierCurveTo(x0 - sw * 0.4, y0, x0 - sw * 0.6, y1, x0, y1)
               ctx.lineTo(x1, y1)
-              ctx.lineTo(x1, y0)
+              ctx.bezierCurveTo(x1 + sw * 0.6, y1, x1 + sw * 0.4, y0, x1 + sw, y0)
               ctx.lineTo(width, y0)
             } else {
               ctx.moveTo(0, y0)
@@ -1003,10 +1044,6 @@ Item {
           Behavior on opacity { NumberAnimation { duration: root.quickSlideMs } }
           HoverHandler { onHoveredChanged: root.hoverSlidingTray = hovered }
 
-          Rectangle {
-            anchors.fill: parent
-            color: "#000000"
-          }
 
           Row {
             id: slidingTrayRow
@@ -1144,7 +1181,7 @@ Item {
             weatherX: Math.round(rightIsland.x + weatherItem.x),
             weatherWidth: Math.round(weatherItem.implicitWidth),
             ruleGray: root.ruleGray,
-            ruleScallop: slidingTray.height > 0.5 ? [Math.round(slidingTray.x), Math.round(root.barHeight + slidingTray.height), Math.round(slidingTray.x + slidingTray.width)] : null,
+            ruleScallop: slidingTray.height > 0.5 ? { x0: Math.round(slidingTray.x), y1: Math.round(root.barHeight + slidingTray.height), x1: Math.round(slidingTray.x + slidingTray.width), sweep: root.scallopSweep } : null,
             room: Math.round(2 * window.ears.leftCenter - 2 * root.leftPadding)
           })
         }
