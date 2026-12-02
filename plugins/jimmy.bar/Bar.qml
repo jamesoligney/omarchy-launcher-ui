@@ -946,18 +946,19 @@ Item {
                 radius: root.workspaceEnd
                 color: piece.tileColor
               }
-              // The tab: narrow, flat, the tile's own colour, touching the tile.
+              // The tab: 5px wide, flat, the tile's own colour, from the
+              // centre of the cylinder up to the tile, touching both.
               Rectangle {
-                width: 1.5
+                width: 5
                 height: 1.5
                 x: (piece.width - width) / 2
                 y: piece.height
                 color: piece.tileColor
               }
-              // The cylinder lying in the slot: 6 x 2.5, muted accent, lit from
+              // The cylinder lying in the slot: 15 x 2.5, muted accent, lit from
               // above (a 1px light touch on top, a darker underside).
               Rectangle {
-                width: 6
+                width: 15
                 height: 2.5
                 x: (piece.width - width) / 2
                 y: piece.height + 1.5
@@ -989,19 +990,28 @@ Item {
                     anchors.verticalCenterOffset: tileRect.windowCount > 0 ? 2 : 0
                     text: String(tileRect.modelData.slot)
                     color: tileRect.modelData.active ? root.accent : root.quiet
-                    // A tiny wiggle, once, as the tile lands behind it.
+                    // A wiggle, once, as the tile lands behind it: a shake that
+                    // dies away, with a small pop of size on the first swing.
                     SequentialAnimation on rotation {
                       id: wiggle
                       running: false
                       PauseAnimation { duration: 110 }
-                      NumberAnimation { to: -7; duration: 45; easing.type: Easing.OutQuad }
-                      NumberAnimation { to: 6; duration: 60; easing.type: Easing.InOutQuad }
-                      NumberAnimation { to: -3; duration: 50; easing.type: Easing.InOutQuad }
-                      NumberAnimation { to: 0; duration: 45; easing.type: Easing.InQuad }
+                      NumberAnimation { to: -16; duration: 70; easing.type: Easing.OutQuad }
+                      NumberAnimation { to: 13; duration: 95; easing.type: Easing.InOutQuad }
+                      NumberAnimation { to: -8; duration: 85; easing.type: Easing.InOutQuad }
+                      NumberAnimation { to: 4; duration: 75; easing.type: Easing.InOutQuad }
+                      NumberAnimation { to: 0; duration: 65; easing.type: Easing.InOutQuad }
+                    }
+                    SequentialAnimation on scale {
+                      id: wigglePop
+                      running: false
+                      PauseAnimation { duration: 110 }
+                      NumberAnimation { to: 1.22; duration: 70; easing.type: Easing.OutQuad }
+                      NumberAnimation { to: 1.0; duration: 250; easing.type: Easing.OutCubic }
                     }
                   }
                   readonly property bool isActive: modelData.active
-                  onIsActiveChanged: if (isActive && wsTrack.settled) wiggle.restart()
+                  onIsActiveChanged: if (isActive && wsTrack.settled) { wiggle.restart(); wigglePop.restart() }
                   // Tiny window-count dots under the number (no dots = empty;
                   // capped at 3 dots + "+" if more than 3 windows).
                   Row {
