@@ -103,6 +103,8 @@ Item {
   readonly property int islandHeight: barHeight - 2 * islandGap
   // The workspace tiles' outer corners (their joints stay nearly square).
   readonly property real workspaceEnd: 6
+  // How far the active tile runs below its row, down into the rail's groove.
+  readonly property real tileSink: 3
   // In the 36px top bar (2026-12-02), elements are 27px tall, centred (2.5px above and below).
   readonly property int levelHeight: 27
 
@@ -937,23 +939,17 @@ Item {
               Rectangle {
                 id: activeTile
                 width: wsTrack.tileW * piece.stretch
-                height: wsTrack.tileH * piece.squash
+                // Runs down into the rail's groove, to its middle (behind the
+                // cylinder); the bottom stays put, only the top flexes.
+                height: (wsTrack.tileH + root.tileSink) * piece.squash
                 x: (piece.width - width) / 2
-                y: piece.height - height
+                y: piece.height + root.tileSink - height
                 radius: root.workspaceEnd
+                bottomLeftRadius: 1.5
+                bottomRightRadius: 1.5
                 color: piece.tileColor
               }
-              // The tab: 10px wide, from the centre of the cylinder up to the
-              // tile, touching both, exactly the tile's colour: the tile
-              // extended down.
-              Rectangle {
-                width: 10
-                height: 1.5
-                x: (piece.width - width) / 2
-                y: piece.height
-                color: piece.tileColor
-              }
-              // The cylinder lying in the slot: 25 x 3, rounded ends, the
+              // The cylinder lying in the slot, over the tile's foot: 25 x 3, rounded ends, the
               // number's own colour (full accent) through its body, a light
               // top edge and a dark underside so it reads round.
               Rectangle {
