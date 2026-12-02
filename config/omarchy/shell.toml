@@ -100,7 +100,7 @@ joint-gap                = 4
 joint-radius             = 2
 # Letters and numbers in the islands (time, battery, app name, workspace
 # numbers), and glyphs (weather, lights, quick icons, the cup), sized apart.
-text-size                = 18
+text-size                = 32
 glyph-size               = 20
 # Quiet contract: everything but the active workspace, the app name and
 # contextual lights sits at this foreground opacity.
@@ -115,11 +115,11 @@ widget-spacing           = 0
 
 [primary]
 # The right ear's primaries (time, battery %, weather), larger than the rest.
-# 2026-11-30: time and battery at 40px SF Compact Display Black at 30% opacity,
-# no outline. The weather icon's visible art is 27px (centred in the 32px bar,
-# 2.5px padding above/below, nudge-y = 0).
-text-size                = 40
-art-height               = 27
+# 2026-12-02: time, battery and weather are 22px tall (34px bar, 6px above and
+# below, centred): time and battery at 32px SF Compact Display Black (ink 22)
+# at 30% opacity, the weather icon's visible art exactly 22.
+text-size                = 32
+art-height               = 22
 weight                   = 900
 alpha                    = 0.30
 nudge-y                  = 0

@@ -837,13 +837,14 @@ Item {
 
 
         // --------------------------------------------- far left: workspaces
-        // Occupied + active workspaces (accent when active), far left island,
-        // leftmost thing on the bar, centred vertically in the 32px bar.
+        // Occupied + active workspaces (accent when active), hugging the right
+        // side of the left ear: the island's right edge is anchored, so it
+        // grows leftward as workspaces are added and never moves the tray.
         // Chips 28 wide, 2px gap, row width 30n-2. Click one to go to it;
         // leader Super+D then 1-9 also works.
         Island {
           id: workspaceIsland
-          x: root.leftPadding
+          x: Math.round(2 * window.ears.leftCenter - root.leftPadding - width)
           y: root.islandGap
           height: root.islandHeight
           padding: 0
@@ -939,7 +940,7 @@ Item {
             WeatherIcon {
               id: weatherGlyph
               key: root.weatherIcon
-              // Visible art at 27px (2.5px padding above and below in the 32px bar).
+              // Visible art at primary.art-height (22).
               artHeight: root.weatherArtHeight
               color: root.quiet
               opacity: weatherStaleness.state === "fresh" ? 1 : 0.5
@@ -974,14 +975,14 @@ Item {
           }
         }
 
-        // --------------------------------------------- right of left ear: tray
-        // Anchored to the right side of the left ear (2 * leftCenter - leftPadding)
-        // so its x position — and the drop-down tray under it — stays fixed
-        // when the workspaces island on the far left grows or shrinks.
+        // ------------------------------------------------ far left of the ear: tray
+        // The leftmost thing on the bar, at island.left-padding, so its x
+        // position, and the drop-down tray under it, stays fixed when the
+        // workspaces island on the right of the ear grows or shrinks.
         // Primary tray icons out: Wi-Fi (N), Bluetooth (T), sound / audio, mic (M).
         Island {
           id: statusIsland
-          x: Math.round(2 * window.ears.leftCenter - root.leftPadding - width)
+          x: root.leftPadding
           y: root.islandGap
           height: root.islandHeight
           padding: 0
@@ -1035,10 +1036,11 @@ Item {
         // Omapop, FX, scratchpad, Matrix Screens, Monitor, Tricky Tiles,
         // jimmy.menu), agents / AI mark (A), and quick tiles (Stay Awake,
         // Silence, Reminder, Locus). Solid black matching the bar, no border,
-        // same element size, sliding out downward below the tray island.
+        // same element size, sliding out downward below the tray island, its
+        // left edge on the island's (the island is at the screen's left).
         Item {
           id: slidingTray
-          x: Math.round(statusIsland.x + statusIsland.width - width)
+          x: Math.round(statusIsland.x)
           y: root.barHeight
           width: slidingTrayRow.implicitWidth + 2 * root.bandSpacing
           height: root.quickOpen ? root.barHeight : 0
