@@ -657,8 +657,9 @@ Item {
         for (var i = 0; i < values.length; i++) {
           var ws = values[i]
           if (ws.id <= 0 || !ws.monitor || !monitor || ws.monitor.name !== monitor.name) continue
-          if (ws.id !== activeId && ws.toplevels.values.length === 0) continue
-          out.push({ id: ws.id, slot: (ws.id - 1) % 10 + 1, active: ws.id === activeId })
+          var count = ws.toplevels && ws.toplevels.values ? ws.toplevels.values.length : 0
+          if (ws.id !== activeId && count === 0) continue
+          out.push({ id: ws.id, slot: (ws.id - 1) % 10 + 1, active: ws.id === activeId, windows: count })
         }
         out.sort(function(a, b) { return a.id - b.id })
         return out
@@ -828,7 +829,7 @@ Item {
             // Quickshell does not move a window between its workspaces'
             // toplevel lists on its own, so a workspace reached only by a
             // moved window would be missing from the bar: re-read them.
-            if (name === "fullscreen" || name === "movewindowv2") Hyprland.refreshToplevels()
+            if (name === "fullscreen" || name === "movewindowv2" || name === "openwindow" || name === "closewindow") Hyprland.refreshToplevels()
             else if (name === "submap") root.leaderActive = String(event.data) === "bar"
           }
         }
@@ -859,10 +860,12 @@ Item {
             Repeater {
               model: screenScope.workspaces
               Rectangle {
+                id: tileRect
                 required property var modelData
                 required property int index
                 readonly property bool first: index === 0
                 readonly property bool last: index === screenScope.workspaces.length - 1
+                readonly property int windowCount: modelData.windows || 0
                 // The display's own shape at the tile's height.
                 width: Math.round(height * screenScope.modelData.width / Math.max(1, screenScope.modelData.height))
                 height: 27
@@ -872,11 +875,80 @@ Item {
                 topRightRadius: last ? root.workspaceEnd : radius
                 bottomRightRadius: last ? root.workspaceEnd : radius
                 color: modelData.active ? Util.alpha(root.accent, 0.22) : Util.alpha(root.ink, 0.10)
+                // Subtle physical keycap depth: 1px light edge on top, 1px dark
+                // edge on bottom; active tile raised a touch more.
+                Canvas {
+                  anchors.fill: parent
+                  property bool isActive: tileRect.modelData.active
+                  property real tl: tileRect.topLeftRadius
+                  property real tr: tileRect.topRightRadius
+                  property real bl: tileRect.bottomLeftRadius
+                  property real br: tileRect.bottomRightRadius
+                  property color lightEdge: tileRect.modelData.active ? Qt.tint(Util.alpha(root.ink, 0.34), Util.alpha(root.accent, 0.22)) : Util.alpha(root.ink, 0.14)
+                  property color darkEdge: Qt.rgba(0, 0, 0, tileRect.modelData.active ? 0.65 : 0.42)
+                  onIsActiveChanged: requestPaint()
+                  onTlChanged: requestPaint()
+                  onTrChanged: requestPaint()
+                  onBlChanged: requestPaint()
+                  onBrChanged: requestPaint()
+                  onLightEdgeChanged: requestPaint()
+                  onWidthChanged: requestPaint()
+                  onPaint: {
+                    var ctx = getContext("2d"), w = width, h = height
+                    ctx.clearRect(0, 0, w, h)
+                    ctx.lineWidth = 1
+                    ctx.beginPath()
+                    ctx.moveTo(0.5, tl)
+                    ctx.quadraticCurveTo(0.5, 0.5, tl, 0.5)
+                    ctx.lineTo(w - tr, 0.5)
+                    ctx.quadraticCurveTo(w - 0.5, 0.5, w - 0.5, tr)
+                    ctx.strokeStyle = Qt.rgba(lightEdge.r, lightEdge.g, lightEdge.b, lightEdge.a)
+                    ctx.stroke()
+                    ctx.beginPath()
+                    ctx.moveTo(0.5, h - bl)
+                    ctx.quadraticCurveTo(0.5, h - 0.5, bl, h - 0.5)
+                    ctx.lineTo(w - br, h - 0.5)
+                    ctx.quadraticCurveTo(w - 0.5, h - 0.5, w - 0.5, h - br)
+                    ctx.strokeStyle = Qt.rgba(darkEdge.r, darkEdge.g, darkEdge.b, darkEdge.a)
+                    ctx.stroke()
+                  }
+                }
                 Label {
                   id: slotLabel
                   anchors.centerIn: parent
+                  anchors.verticalCenterOffset: tileRect.windowCount > 0 ? -2 : 0
                   text: String(parent.modelData.slot)
                   color: parent.modelData.active ? root.accent : root.quiet
+                }
+                // Tiny window-count dots under the number (no dots = empty;
+                // capped at 3 dots + "+" if more than 3 windows).
+                Row {
+                  visible: tileRect.windowCount > 0
+                  anchors.horizontalCenter: parent.horizontalCenter
+                  anchors.bottom: parent.bottom
+                  anchors.bottomMargin: 3
+                  spacing: 3
+                  Repeater {
+                    model: Math.min(3, tileRect.windowCount)
+                    Rectangle {
+                      anchors.verticalCenter: parent.verticalCenter
+                      width: 2.5
+                      height: 2.5
+                      radius: 1.25
+                      color: tileRect.modelData.active ? root.accent : root.quiet
+                      opacity: tileRect.modelData.active ? 0.85 : 0.70
+                    }
+                  }
+                  Text {
+                    visible: tileRect.windowCount > 3
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "+"
+                    color: tileRect.modelData.active ? root.accent : root.quiet
+                    opacity: tileRect.modelData.active ? 0.85 : 0.70
+                    font.family: root.fontFamily
+                    font.pixelSize: 7
+                    font.weight: Font.Bold
+                  }
                 }
                 MouseArea {
                   anchors.fill: parent
@@ -1184,6 +1256,7 @@ Item {
           value: ({
             workspacesX: Math.round(workspaceIsland.x),
             workspacesWidth: Math.round(workspaceIsland.width),
+            workspaces: screenScope.workspaces.map(function(ws) { return { slot: ws.slot, active: ws.active, windows: ws.windows, dots: Math.min(3, ws.windows), plus: ws.windows > 3 } }),
             trayX: Math.round(statusIsland.x),
             trayRight: Math.round(statusIsland.x + statusIsland.width),
             trayWidth: Math.round(statusIsland.width),
