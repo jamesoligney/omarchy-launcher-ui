@@ -926,7 +926,9 @@ Item {
               x: fromX + (toX - fromX) * travel
               width: wsTrack.tileW
               height: wsTrack.tileH
-              readonly property color tileColor: Util.alpha(root.accent, 0.30)
+              // Solid: the accent at 30% already flattened onto the bar's black, so
+              // the quiet tile under it never shows through.
+              readonly property color tileColor: Qt.rgba(root.accent.r * 0.30, root.accent.g * 0.30, root.accent.b * 0.30, 1)
               onTargetXChanged: {
                 fromX = x
                 toX = targetX
