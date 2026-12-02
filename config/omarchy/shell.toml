@@ -3,10 +3,10 @@
 # eDP-1 so top and bottom reserved space are identical (see hypr/monitors.lua).
 [bar]
 size-horizontal = 32
-# Top bar (2026-12-01): 34px deep, solid black. The top reserve is 32 from
-# hypr/monitors.lua (the notch) plus the 2px this bar adds below it, so the
-# 1px gray rule at y 33.5 sits just clear of the notch.
-height                   = 34
+# Top bar (2026-12-02): 36px deep, solid black. The top reserve is 32 from
+# hypr/monitors.lua (the notch) plus the 4px this bar adds below it, so the
+# rail's slot (y 32-36) sits fully clear of the notch.
+height                   = 36
 tint                     = 0.0
 # Thin gray rule (1px) along the bottom edge of the 32px black bar,
 # scalloped around the drop-down tray when open.

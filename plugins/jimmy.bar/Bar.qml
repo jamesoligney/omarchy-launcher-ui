@@ -103,7 +103,7 @@ Item {
   readonly property int islandHeight: barHeight - 2 * islandGap
   // The workspace tiles' outer corners (their joints stay nearly square).
   readonly property real workspaceEnd: 6
-  // In the 32px top bar (2026-12-01), elements are 27px tall, centred (2.5px above and below).
+  // In the 36px top bar (2026-12-02), elements are 27px tall, centred (2.5px above and below).
   readonly property int levelHeight: 27
 
   // Same glass as the launcher and pickers ([launcher] tokens).
@@ -874,9 +874,6 @@ Item {
             implicitWidth: workspaceRow.implicitWidth
             implicitHeight: workspaceRow.implicitHeight
             anchors.verticalCenter: parent.verticalCenter
-            // Lifted 1px so the tab has a little length between the tile and
-            // the cylinder in the slot below (the tile's bottom sits at 29.5).
-            anchors.verticalCenterOffset: -1
 
             // The tile's own shape: the display's aspect at 27px tall.
             readonly property real tileH: 27
@@ -946,14 +943,16 @@ Item {
                 radius: root.workspaceEnd
                 color: piece.tileColor
               }
-              // The tab: 5px wide, flat, the tile's own colour, from the
-              // centre of the cylinder up to the tile, touching both.
+              // The tab: 5px wide, from the centre of the cylinder up to the
+              // tile, touching both. Accent at the cylinder's 65% so it reads
+              // against the black (the tile's own 30% is too dim at this size).
               Rectangle {
                 width: 5
-                height: 1.5
+                height: 1.75
                 x: (piece.width - width) / 2
                 y: piece.height
-                color: piece.tileColor
+                color: root.accent
+                opacity: 0.65
               }
               // The cylinder lying in the slot: 15 x 2.5, muted accent, lit from
               // above (a 1px light touch on top, a darker underside).
@@ -961,7 +960,7 @@ Item {
                 width: 15
                 height: 2.5
                 x: (piece.width - width) / 2
-                y: piece.height + 1.5
+                y: piece.height + 1.75
                 radius: 1.25
                 opacity: 0.65
                 gradient: Gradient {
