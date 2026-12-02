@@ -11,6 +11,9 @@ tint                     = 0.0
 # Thin gray rule (1px) along the bottom edge of the 32px black bar,
 # scalloped around the drop-down tray when open.
 rule-gray                = 0.24
+# The rail is a 4px slot: its groove, a step above the bar's black. The light
+# line down its middle is rule-gray.
+slot-gray                = 0.075
 # The open tray's swoop starts this far outside each side of it (one long curve).
 scallop-sweep            = 20
 

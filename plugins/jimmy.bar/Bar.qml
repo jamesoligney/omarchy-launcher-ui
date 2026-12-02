@@ -111,6 +111,9 @@ Item {
   // No island backgrounds or borders (2026-11-30): the bar is its elements
   // over the black top bar, with a thin 1px gray rule along the bottom edge.
   readonly property real ruleGray: num("bar.rule-gray", 0.24)
+  // The slot's dark groove (a step above the bar's black, so it reads).
+  readonly property real slotGray: num("bar.slot-gray", 0.075)
+  readonly property color slotColor: Qt.rgba(slotGray, slotGray, slotGray, 1)
   // The swoop around the open tray: one long curve per side, starting this
   // far outside the tray and easing down to the line below it, finishing
   // bandSpacing inside the tray's edge, clear of its first icon.
@@ -760,9 +763,10 @@ Item {
           }
         }
 
-        // Thin gray rule (1px) along the bottom edge of the black bar (at
-        // y = bar.height - 0.5), following the same sweeping curve around the
-        // open tray.
+        // The rail is a slot (2026-12-02): a 4px dark groove along the bottom
+        // of the bar with a muted 1px light line down its middle, following the
+        // same swoop around the open tray. The active workspace's cylinder lies
+        // in it (the workspace island is drawn above this).
         Canvas {
           id: barRule
           width: window.width
@@ -773,22 +777,22 @@ Item {
           property real trayH: slidingTray.height
           property real sweep: root.scallopSweep
           property color strokeColor: root.ruleColor
+          property color grooveColor: root.slotColor
           onTrayXChanged: requestPaint()
           onTrayWChanged: requestPaint()
           onTrayHChanged: requestPaint()
           onSweepChanged: requestPaint()
           onStrokeColorChanged: requestPaint()
+          onGrooveColorChanged: requestPaint()
           onWidthChanged: requestPaint()
-          onPaint: {
-            var ctx = getContext("2d")
-            ctx.clearRect(0, 0, width, height)
-            var y0 = root.barHeight - 0.5
+          function path(ctx) {
+            var y0 = root.barHeight - 2
             ctx.beginPath()
             if (trayH > 0.5 && trayW > 0) {
               var x0 = Math.round(trayX), x1 = Math.round(trayX + trayW), sw = sweep
-              var y1 = Math.round(root.barHeight + trayH) - 0.5
-              ctx.moveTo(0, y0)
+              var y1 = Math.round(root.barHeight + trayH) - 2
               var inside = root.bandSpacing, half = (sw + inside) / 2
+              ctx.moveTo(0, y0)
               ctx.lineTo(x0 - sw, y0)
               ctx.bezierCurveTo(x0 - sw + half, y0, x0 - sw + half, y1, x0 + inside, y1)
               ctx.lineTo(x1 - inside, y1)
@@ -798,7 +802,16 @@ Item {
               ctx.moveTo(0, y0)
               ctx.lineTo(width, y0)
             }
-            ctx.strokeStyle = Qt.rgba(strokeColor.r, strokeColor.g, strokeColor.b, strokeColor.a)
+          }
+          onPaint: {
+            var ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            path(ctx)
+            ctx.strokeStyle = Qt.rgba(grooveColor.r, grooveColor.g, grooveColor.b, 1)
+            ctx.lineWidth = 4
+            ctx.stroke()
+            path(ctx)
+            ctx.strokeStyle = Qt.rgba(strokeColor.r, strokeColor.g, strokeColor.b, 0.7)
             ctx.lineWidth = 1
             ctx.stroke()
           }
@@ -850,6 +863,7 @@ Item {
         // to it; leader Super+D then 1-9 also works.
         Island {
           id: workspaceIsland
+          z: 10
           x: Math.round(2 * window.ears.leftCenter - root.leftPadding - width)
           y: root.islandGap
           height: root.islandHeight
@@ -860,11 +874,17 @@ Item {
             implicitWidth: workspaceRow.implicitWidth
             implicitHeight: workspaceRow.implicitHeight
             anchors.verticalCenter: parent.verticalCenter
+            // Lifted 1px so the tab has a little length between the tile and
+            // the cylinder in the slot below (the tile's bottom sits at 29.5).
+            anchors.verticalCenterOffset: -1
 
             // The tile's own shape: the display's aspect at 27px tall.
             readonly property real tileH: 27
             readonly property real tileW: Math.round(tileH * screenScope.modelData.width / Math.max(1, screenScope.modelData.height))
             readonly property int count: screenScope.workspaces.length
+            // False until the bar has been up a moment, so the first layout does not wiggle.
+            property bool settled: false
+            Timer { interval: 1500; running: true; onTriggered: wsTrack.settled = true }
             readonly property int activeIndex: {
               for (var k = 0; k < count; k++) if (screenScope.workspaces[k].active) return k
               return -1
@@ -889,11 +909,13 @@ Item {
               }
             }
 
-            // The one active pill: it sits behind the active number and slides
-            // to the new one with the launcher's squash and stretch (CardMotion's
-            // springs: X for the travel, Y for the squash that releases).
-            Rectangle {
-              id: pill
+            // The active tile, with its tab and the cylinder that lies in the
+            // rail's slot: one piece that slides behind the numbers to the
+            // new workspace with the launcher's squash and stretch (CardMotion's
+            // springs: X for the travel, Y for the squash). The bottom stays on
+            // the rail the whole time, so only the tile's top flexes.
+            Item {
+              id: piece
               visible: wsTrack.activeIndex >= 0
               readonly property real targetX: Math.max(0, wsTrack.activeIndex) * (wsTrack.tileW + 1)
               property real fromX: targetX
@@ -902,23 +924,54 @@ Item {
               readonly property real travel: pillMotion.spring(t, 0, pillMotion.xOmega, pillMotion.xZeta)
               readonly property real squash: pillMotion.spring(t, pillMotion.yFrom, pillMotion.yOmega, pillMotion.yZeta)
               readonly property real stretch: 1 + (1 - squash) * 0.5
-              x: fromX + (toX - fromX) * travel - (width - wsTrack.tileW) / 2
-              width: wsTrack.tileW * stretch
-              height: wsTrack.tileH * squash
-              y: (wsTrack.tileH - height) / 2
-              radius: root.workspaceEnd
-              color: Util.alpha(root.accent, 0.30)
+              x: fromX + (toX - fromX) * travel
+              width: wsTrack.tileW
+              height: wsTrack.tileH
+              readonly property color tileColor: Util.alpha(root.accent, 0.30)
               onTargetXChanged: {
-                fromX = x + (width - wsTrack.tileW) / 2
+                fromX = x
                 toX = targetX
                 t = 0
                 slide.restart()
               }
-              NumberAnimation { id: slide; target: pill; property: "t"; from: 0; to: pillMotion.settleMs / 1000; duration: pillMotion.settleMs }
-              CardMotion { id: pillMotion; card: pill; scrim: pill }
+              NumberAnimation { id: slide; target: piece; property: "t"; from: 0; to: pillMotion.settleMs / 1000; duration: pillMotion.settleMs }
+              CardMotion { id: pillMotion; card: piece; scrim: piece }
+
+              Rectangle {
+                id: activeTile
+                width: wsTrack.tileW * piece.stretch
+                height: wsTrack.tileH * piece.squash
+                x: (piece.width - width) / 2
+                y: piece.height - height
+                radius: root.workspaceEnd
+                color: piece.tileColor
+              }
+              // The tab: narrow, flat, the tile's own colour, touching the tile.
+              Rectangle {
+                width: 1.5
+                height: 1.5
+                x: (piece.width - width) / 2
+                y: piece.height
+                color: piece.tileColor
+              }
+              // The cylinder lying in the slot: 6 x 2.5, muted accent, lit from
+              // above (a 1px light touch on top, a darker underside).
+              Rectangle {
+                width: 6
+                height: 2.5
+                x: (piece.width - width) / 2
+                y: piece.height + 1.5
+                radius: 1.25
+                opacity: 0.65
+                gradient: Gradient {
+                  GradientStop { position: 0.0; color: Qt.lighter(root.accent, 1.5) }
+                  GradientStop { position: 0.45; color: root.accent }
+                  GradientStop { position: 1.0; color: Qt.darker(root.accent, 1.8) }
+                }
+              }
             }
 
-            // Numbers and window-count dots, clickable, over the pill.
+            // Numbers and window-count dots, clickable, over the tile.
             Row {
               id: workspaceRow
               spacing: 1
@@ -933,17 +986,29 @@ Item {
                   Label {
                     id: slotLabel
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: tileRect.windowCount > 0 ? -2 : 0
+                    anchors.verticalCenterOffset: tileRect.windowCount > 0 ? 2 : 0
                     text: String(tileRect.modelData.slot)
                     color: tileRect.modelData.active ? root.accent : root.quiet
+                    // A tiny wiggle, once, as the tile lands behind it.
+                    SequentialAnimation on rotation {
+                      id: wiggle
+                      running: false
+                      PauseAnimation { duration: 110 }
+                      NumberAnimation { to: -7; duration: 45; easing.type: Easing.OutQuad }
+                      NumberAnimation { to: 6; duration: 60; easing.type: Easing.InOutQuad }
+                      NumberAnimation { to: -3; duration: 50; easing.type: Easing.InOutQuad }
+                      NumberAnimation { to: 0; duration: 45; easing.type: Easing.InQuad }
+                    }
                   }
+                  readonly property bool isActive: modelData.active
+                  onIsActiveChanged: if (isActive && wsTrack.settled) wiggle.restart()
                   // Tiny window-count dots under the number (no dots = empty;
                   // capped at 3 dots + "+" if more than 3 windows).
                   Row {
                     visible: tileRect.windowCount > 0
                     anchors.horizontalCenter: parent.horizontalCenter
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 3
+                    anchors.top: parent.top
+                    anchors.topMargin: 3
                     spacing: 3
                     Repeater {
                       model: Math.min(3, tileRect.windowCount)
