@@ -101,6 +101,8 @@ Item {
   }
   readonly property var agentIds: Tokens.str(tokens, "agents.ids", "claude,opencode,grok").split(",").map(function(s) { return s.trim() }).filter(function(s) { return s !== "" })
   readonly property int islandHeight: barHeight - 2 * islandGap
+  // The workspace tiles' outer corners (their joints stay nearly square).
+  readonly property real workspaceEnd: 6
   // In the 32px top bar (2026-12-01), elements are 27px tall, centred (2.5px above and below).
   readonly property int levelHeight: 27
 
@@ -840,8 +842,10 @@ Item {
         // Occupied + active workspaces (accent when active), hugging the right
         // side of the left ear: the island's right edge is anchored, so it
         // grows leftward as workspaces are added and never moves the tray.
-        // Chips 28 wide, 2px gap, row width 30n-2. Click one to go to it;
-        // leader Super+D then 1-9 also works.
+        // Modular tiles (2026-12-02): each workspace is a little screen, 27
+        // tall and as wide as the display's own aspect ratio, the tiles side
+        // by side with a 1px gap as one segmented row, rounded only at its two
+        // ends. Click one to go to it; leader Super+D then 1-9 also works.
         Island {
           id: workspaceIsland
           x: Math.round(2 * window.ears.leftCenter - root.leftPadding - width)
@@ -851,15 +855,23 @@ Item {
           Row {
             id: workspaceRow
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
+            spacing: 1
             Repeater {
               model: screenScope.workspaces
               Rectangle {
                 required property var modelData
-                width: Math.max(28, slotLabel.implicitWidth + 10)
+                required property int index
+                readonly property bool first: index === 0
+                readonly property bool last: index === screenScope.workspaces.length - 1
+                // The display's own shape at the tile's height.
+                width: Math.round(height * screenScope.modelData.width / Math.max(1, screenScope.modelData.height))
                 height: 27
-                radius: root.islandRadius - 4
-                color: modelData.active ? Util.alpha(root.accent, 0.22) : "transparent"
+                radius: 1.5
+                topLeftRadius: first ? root.workspaceEnd : radius
+                bottomLeftRadius: first ? root.workspaceEnd : radius
+                topRightRadius: last ? root.workspaceEnd : radius
+                bottomRightRadius: last ? root.workspaceEnd : radius
+                color: modelData.active ? Util.alpha(root.accent, 0.22) : Util.alpha(root.ink, 0.10)
                 Label {
                   id: slotLabel
                   anchors.centerIn: parent
