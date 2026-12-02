@@ -843,117 +843,135 @@ Item {
         // Occupied + active workspaces (accent when active), hugging the right
         // side of the left ear: the island's right edge is anchored, so it
         // grows leftward as workspaces are added and never moves the tray.
-        // Modular tiles (2026-12-02): each workspace is a little screen, 27
-        // tall and as wide as the display's own aspect ratio, the tiles side
-        // by side with a 1px gap as one segmented row, rounded only at its two
-        // ends. Click one to go to it; leader Super+D then 1-9 also works.
+        // Modular tiles on a quiet track (2026-12-02): each workspace is a
+        // little screen, 27 tall and as wide as the display's own aspect
+        // ratio, side by side with a 1px gap, rounded only at the row's ends.
+        // One accent pill slides behind the active number. Click a tile to go
+        // to it; leader Super+D then 1-9 also works.
         Island {
           id: workspaceIsland
           x: Math.round(2 * window.ears.leftCenter - root.leftPadding - width)
           y: root.islandGap
           height: root.islandHeight
           padding: 0
-          Row {
-            id: workspaceRow
+
+          Item {
+            id: wsTrack
+            implicitWidth: workspaceRow.implicitWidth
+            implicitHeight: workspaceRow.implicitHeight
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 1
-            Repeater {
-              model: screenScope.workspaces
-              Rectangle {
-                id: tileRect
-                required property var modelData
-                required property int index
-                readonly property bool first: index === 0
-                readonly property bool last: index === screenScope.workspaces.length - 1
-                readonly property int windowCount: modelData.windows || 0
-                // The display's own shape at the tile's height.
-                width: Math.round(height * screenScope.modelData.width / Math.max(1, screenScope.modelData.height))
-                height: 27
-                radius: 1.5
-                topLeftRadius: first ? root.workspaceEnd : radius
-                bottomLeftRadius: first ? root.workspaceEnd : radius
-                topRightRadius: last ? root.workspaceEnd : radius
-                bottomRightRadius: last ? root.workspaceEnd : radius
-                color: modelData.active ? Util.alpha(root.accent, 0.22) : Util.alpha(root.ink, 0.10)
-                // Subtle physical keycap depth: 1px light edge on top, 1px dark
-                // edge on bottom; active tile raised a touch more.
-                Canvas {
-                  anchors.fill: parent
-                  property bool isActive: tileRect.modelData.active
-                  property real tl: tileRect.topLeftRadius
-                  property real tr: tileRect.topRightRadius
-                  property real bl: tileRect.bottomLeftRadius
-                  property real br: tileRect.bottomRightRadius
-                  property color lightEdge: tileRect.modelData.active ? Qt.tint(Util.alpha(root.ink, 0.34), Util.alpha(root.accent, 0.22)) : Util.alpha(root.ink, 0.14)
-                  property color darkEdge: Qt.rgba(0, 0, 0, tileRect.modelData.active ? 0.65 : 0.42)
-                  onIsActiveChanged: requestPaint()
-                  onTlChanged: requestPaint()
-                  onTrChanged: requestPaint()
-                  onBlChanged: requestPaint()
-                  onBrChanged: requestPaint()
-                  onLightEdgeChanged: requestPaint()
-                  onWidthChanged: requestPaint()
-                  onPaint: {
-                    var ctx = getContext("2d"), w = width, h = height
-                    ctx.clearRect(0, 0, w, h)
-                    ctx.lineWidth = 1
-                    ctx.beginPath()
-                    ctx.moveTo(0.5, tl)
-                    ctx.quadraticCurveTo(0.5, 0.5, tl, 0.5)
-                    ctx.lineTo(w - tr, 0.5)
-                    ctx.quadraticCurveTo(w - 0.5, 0.5, w - 0.5, tr)
-                    ctx.strokeStyle = Qt.rgba(lightEdge.r, lightEdge.g, lightEdge.b, lightEdge.a)
-                    ctx.stroke()
-                    ctx.beginPath()
-                    ctx.moveTo(0.5, h - bl)
-                    ctx.quadraticCurveTo(0.5, h - 0.5, bl, h - 0.5)
-                    ctx.lineTo(w - br, h - 0.5)
-                    ctx.quadraticCurveTo(w - 0.5, h - 0.5, w - 0.5, h - br)
-                    ctx.strokeStyle = Qt.rgba(darkEdge.r, darkEdge.g, darkEdge.b, darkEdge.a)
-                    ctx.stroke()
+
+            // The tile's own shape: the display's aspect at 27px tall.
+            readonly property real tileH: 27
+            readonly property real tileW: Math.round(tileH * screenScope.modelData.width / Math.max(1, screenScope.modelData.height))
+            readonly property int count: screenScope.workspaces.length
+            readonly property int activeIndex: {
+              for (var k = 0; k < count; k++) if (screenScope.workspaces[k].active) return k
+              return -1
+            }
+
+            // The track: quiet, flat tiles, rounded only at the row's ends.
+            Row {
+              spacing: 1
+              Repeater {
+                model: wsTrack.count
+                Rectangle {
+                  required property int index
+                  width: wsTrack.tileW
+                  height: wsTrack.tileH
+                  radius: 1.5
+                  topLeftRadius: index === 0 ? root.workspaceEnd : radius
+                  bottomLeftRadius: index === 0 ? root.workspaceEnd : radius
+                  topRightRadius: index === wsTrack.count - 1 ? root.workspaceEnd : radius
+                  bottomRightRadius: index === wsTrack.count - 1 ? root.workspaceEnd : radius
+                  color: Util.alpha(root.ink, 0.10)
+                }
+              }
+            }
+
+            // The one active pill: it sits behind the active number and slides
+            // to the new one with the launcher's squash and stretch (CardMotion's
+            // springs: X for the travel, Y for the squash that releases).
+            Rectangle {
+              id: pill
+              visible: wsTrack.activeIndex >= 0
+              readonly property real targetX: Math.max(0, wsTrack.activeIndex) * (wsTrack.tileW + 1)
+              property real fromX: targetX
+              property real toX: targetX
+              property real t: 1
+              readonly property real travel: pillMotion.spring(t, 0, pillMotion.xOmega, pillMotion.xZeta)
+              readonly property real squash: pillMotion.spring(t, pillMotion.yFrom, pillMotion.yOmega, pillMotion.yZeta)
+              readonly property real stretch: 1 + (1 - squash) * 0.5
+              x: fromX + (toX - fromX) * travel - (width - wsTrack.tileW) / 2
+              width: wsTrack.tileW * stretch
+              height: wsTrack.tileH * squash
+              y: (wsTrack.tileH - height) / 2
+              radius: root.workspaceEnd
+              color: Util.alpha(root.accent, 0.30)
+              onTargetXChanged: {
+                fromX = x + (width - wsTrack.tileW) / 2
+                toX = targetX
+                t = 0
+                slide.restart()
+              }
+              NumberAnimation { id: slide; target: pill; property: "t"; from: 0; to: pillMotion.settleMs / 1000; duration: pillMotion.settleMs }
+              CardMotion { id: pillMotion; card: pill; scrim: pill }
+            }
+
+            // Numbers and window-count dots, clickable, over the pill.
+            Row {
+              id: workspaceRow
+              spacing: 1
+              Repeater {
+                model: screenScope.workspaces
+                Item {
+                  id: tileRect
+                  required property var modelData
+                  readonly property int windowCount: modelData.windows || 0
+                  width: wsTrack.tileW
+                  height: wsTrack.tileH
+                  Label {
+                    id: slotLabel
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: tileRect.windowCount > 0 ? -2 : 0
+                    text: String(tileRect.modelData.slot)
+                    color: tileRect.modelData.active ? root.accent : root.quiet
                   }
-                }
-                Label {
-                  id: slotLabel
-                  anchors.centerIn: parent
-                  anchors.verticalCenterOffset: tileRect.windowCount > 0 ? -2 : 0
-                  text: String(parent.modelData.slot)
-                  color: parent.modelData.active ? root.accent : root.quiet
-                }
-                // Tiny window-count dots under the number (no dots = empty;
-                // capped at 3 dots + "+" if more than 3 windows).
-                Row {
-                  visible: tileRect.windowCount > 0
-                  anchors.horizontalCenter: parent.horizontalCenter
-                  anchors.bottom: parent.bottom
-                  anchors.bottomMargin: 3
-                  spacing: 3
-                  Repeater {
-                    model: Math.min(3, tileRect.windowCount)
-                    Rectangle {
+                  // Tiny window-count dots under the number (no dots = empty;
+                  // capped at 3 dots + "+" if more than 3 windows).
+                  Row {
+                    visible: tileRect.windowCount > 0
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 3
+                    spacing: 3
+                    Repeater {
+                      model: Math.min(3, tileRect.windowCount)
+                      Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 2.5
+                        height: 2.5
+                        radius: 1.25
+                        color: tileRect.modelData.active ? root.accent : root.quiet
+                        opacity: tileRect.modelData.active ? 0.85 : 0.70
+                      }
+                    }
+                    Text {
+                      visible: tileRect.windowCount > 3
                       anchors.verticalCenter: parent.verticalCenter
-                      width: 2.5
-                      height: 2.5
-                      radius: 1.25
+                      text: "+"
                       color: tileRect.modelData.active ? root.accent : root.quiet
                       opacity: tileRect.modelData.active ? 0.85 : 0.70
+                      font.family: root.fontFamily
+                      font.pixelSize: 7
+                      font.weight: Font.Bold
                     }
                   }
-                  Text {
-                    visible: tileRect.windowCount > 3
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "+"
-                    color: tileRect.modelData.active ? root.accent : root.quiet
-                    opacity: tileRect.modelData.active ? 0.85 : 0.70
-                    font.family: root.fontFamily
-                    font.pixelSize: 7
-                    font.weight: Font.Bold
+                  MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: Hyprland.dispatch('hl.dsp.focus({ workspace = "' + tileRect.modelData.id + '" })')
                   }
-                }
-                MouseArea {
-                  anchors.fill: parent
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: Hyprland.dispatch('hl.dsp.focus({ workspace = "' + parent.modelData.id + '" })')
                 }
               }
             }
