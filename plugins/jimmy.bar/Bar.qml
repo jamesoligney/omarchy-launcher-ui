@@ -943,30 +943,30 @@ Item {
                 radius: root.workspaceEnd
                 color: piece.tileColor
               }
-              // The tab: 5px wide, from the centre of the cylinder up to the
-              // tile, touching both. Accent at the cylinder's 65% so it reads
-              // against the black (the tile's own 30% is too dim at this size).
+              // The tab: 10px wide, from the centre of the cylinder up to the
+              // tile, touching both, exactly the tile's colour: the tile
+              // extended down.
               Rectangle {
-                width: 5
-                height: 1.75
+                width: 10
+                height: 1.5
                 x: (piece.width - width) / 2
                 y: piece.height
-                color: root.accent
-                opacity: 0.65
+                color: piece.tileColor
               }
-              // The cylinder lying in the slot: 15 x 2.5, muted accent, lit from
-              // above (a 1px light touch on top, a darker underside).
+              // The cylinder lying in the slot: 25 x 3, rounded ends, the
+              // number's own colour (full accent) through its body, a light
+              // top edge and a dark underside so it reads round.
               Rectangle {
-                width: 15
-                height: 2.5
+                width: 25
+                height: 3
                 x: (piece.width - width) / 2
-                y: piece.height + 1.75
-                radius: 1.25
-                opacity: 0.65
+                y: piece.height + 1.5
+                radius: 1.5
                 gradient: Gradient {
-                  GradientStop { position: 0.0; color: Qt.lighter(root.accent, 1.5) }
-                  GradientStop { position: 0.45; color: root.accent }
-                  GradientStop { position: 1.0; color: Qt.darker(root.accent, 1.8) }
+                  GradientStop { position: 0.0; color: Qt.lighter(root.accent, 1.7) }
+                  GradientStop { position: 0.35; color: root.accent }
+                  GradientStop { position: 0.6; color: root.accent }
+                  GradientStop { position: 1.0; color: Qt.darker(root.accent, 2.4) }
                 }
               }
             }
