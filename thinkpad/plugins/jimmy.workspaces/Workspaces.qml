@@ -295,7 +295,7 @@ BarWidget {
   // ---- layout indicator: a quiet status chip, not a tile. 1px divider, then
   // a drawn icon (floating: overlapping squares, tiling: split panes,
   // scrolling: a strip of cards) that wiggles when the layout changes.
-  readonly property real chipGap: Style.space(3)
+  readonly property real chipGap: Style.space(7)
   readonly property real iconSize: 14
   readonly property color muted: Util.alpha(Commons.Color.foreground, 0.55)
 
