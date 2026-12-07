@@ -49,7 +49,15 @@
           "dateFormat": "ddd d MMM"
         },
         {
+          "id": "omarchy.spacer",
+          "size": 8
+        },
+        {
           "id": "jimmy.power"
+        },
+        {
+          "id": "omarchy.spacer",
+          "size": 8
         },
         {
           "id": "omarchy.weather"

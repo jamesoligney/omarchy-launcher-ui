@@ -189,7 +189,7 @@ BarWidget {
       id: stamp
       visible: !root.vertical
       anchors.centerIn: parent
-      spacing: Style.space(10)
+      spacing: Style.space(16)
       Text {
         anchors.baseline: dateLabel.baseline
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("timeFormat", "h:mm AP"))
