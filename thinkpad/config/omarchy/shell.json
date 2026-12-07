@@ -3,36 +3,7 @@
     "background": "glassy",
     "id": "jimmy.thinkpad-bar",
     "layout": {
-      "center": [
-        {
-          "format": "ddd d MMM h:mm AP",
-          "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "omarchy.clock",
-          "verticalFormat": "HH\n—\nmm"
-        }
-      ],
-      "centerBegin": [
-        {
-          "id": "omarchy.indicators"
-        }
-      ],
-      "centerEnd": [
-        {
-          "id": "omarchy.weather"
-        },
-        {
-          "id": "omarchy.system-update"
-        }
-      ],
       "left": [
-        {
-          "id": "omarchy.menu"
-        },
-        {
-          "id": "jimmy.workspaces"
-        }
-      ],
-      "right": [
         {
           "id": "omarchy.tray"
         },
@@ -58,7 +29,30 @@
           "id": "omarchy.monitor"
         },
         {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.system-update"
+        }
+      ],
+      "centerBegin": [],
+      "center": [
+        {
+          "id": "jimmy.workspaces"
+        }
+      ],
+      "centerEnd": [],
+      "right": [
+        {
+          "id": "jimmy.clock",
+          "timeFormat": "h:mm AP",
+          "dateFormat": "ddd d MMM"
+        },
+        {
           "id": "jimmy.power"
+        },
+        {
+          "id": "omarchy.weather"
         }
       ],
       "tray": [
