@@ -7,3 +7,5 @@ ThinkPad X1 Carbon 6th, 1920x1080, stock `omarchy.bar` (26px). Mac work stays on
 
 Disable / revert to stock: in `~/.config/omarchy/shell.json` change `"jimmy.workspaces"` to `"omarchy.workspaces"`, then `omarchy restart shell` (never `refresh`).
 Plugin file edits need `omarchy restart shell` to show in the live bar.
+
+Battery percent: stock `omarchy.power` option `"showPercentage": true` in `shell.json` (UPower bindings, no polling; no clone needed). Revert: remove that key, or right-click the battery icon.
