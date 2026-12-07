@@ -50,17 +50,17 @@
         },
         {
           "id": "omarchy.spacer",
-          "size": 20
+          "size": 34
         },
         {
           "id": "jimmy.power"
         },
         {
           "id": "omarchy.spacer",
-          "size": 14
+          "size": 32
         },
         {
-          "id": "omarchy.weather"
+          "id": "jimmy.weather"
         }
       ],
       "tray": [

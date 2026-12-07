@@ -170,7 +170,7 @@ BarWidget {
     hasVisualContent: true
     fixedWidth: root.vertical ? -1 : stamp.implicitWidth
     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
-    // No side margin: the gaps on the right are set exactly (20px each).
+    // No side margin: the gaps on the right are set exactly (40px each).
     horizontalMargin: 0
     verticalPadding: 8.75
     tooltipText: I18n.t("clock.toggleFormat")
@@ -184,19 +184,19 @@ BarWidget {
       else root.togglePanel()
     }
 
-    // Time, then the date after a 20px gap: one size (20px) and one muted
-    // ink (65%), matching the battery percent in jimmy.power; the spacer
-    // before it in shell.json is 20px too, so all the gaps are equal.
+    // Time, then the date after a 40px gap: one size (20px), the Thin face
+    // and one muted ink (65%), matching the battery percent in jimmy.power;
+    // the spacers after it in shell.json are 40px too, so the gaps are equal.
     Row {
       id: stamp
       visible: !root.vertical
       anchors.centerIn: parent
-      spacing: 20
+      spacing: 40
       Text {
         anchors.baseline: dateLabel.baseline
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("timeFormat", "h:mm AP"))
         color: Util.alpha(button.foreground, 0.65)
-        font.family: button.fontFamily
+        font.family: "SF Compact Display Thin"
         font.pixelSize: 20
         renderType: Text.NativeRendering
       }
@@ -205,7 +205,7 @@ BarWidget {
         anchors.verticalCenter: parent.verticalCenter
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("dateFormat", "ddd d MMM"))
         color: Util.alpha(button.foreground, 0.65)
-        font.family: button.fontFamily
+        font.family: "SF Compact Display Thin"
         font.pixelSize: 20
         renderType: Text.NativeRendering
       }

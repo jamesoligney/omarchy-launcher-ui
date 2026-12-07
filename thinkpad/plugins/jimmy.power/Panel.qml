@@ -458,8 +458,9 @@ Panel {
     readonly property real paintedContentWidth: labelWidth
     anchors.fill: parent
     bar: root.bar
-    // Same size and muted ink as the time and date in jimmy.clock; no side
-    // margin, so the 20px spacer before it is the whole gap.
+    // Same size, Thin face and muted ink as the time and date in jimmy.clock;
+    // no side margin, so the spacer before it is the whole gap.
+    fontFamily: "SF Compact Display Thin"
     fontSize: 20
     horizontalMargin: 0
     foreground: Commons.Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.65)
