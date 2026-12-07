@@ -9,3 +9,5 @@ Disable / revert to stock: in `~/.config/omarchy/shell.json` change `"jimmy.work
 Plugin file edits need `omarchy restart shell` to show in the live bar.
 
 Battery percent: stock `omarchy.power` option `"showPercentage": true` in `shell.json` (UPower bindings, no polling; no clone needed). Revert: remove that key, or right-click the battery icon.
+
+Menubar font: `plugins/jimmy.thinkpad-bar/` is stock `omarchy.bar` (Bar.qml + BarModel.js) with one line changed, `fontFamily: "SF Compact Display Thin"`; active via `omarchy bar use jimmy.thinkpad-bar`. `config/fontconfig/conf.d/60-sf-compact-display-thin.conf` (live in `~/.config/fontconfig/conf.d/`) gives the Thin face its own family so Qt can't pick Medium. Font files (Thin + Medium) are in `~/.local/share/fonts/`, not in git. Switch to the thicker face: set `fontFamily` to `"SF Compact Display"`. Revert to stock: `omarchy bar use omarchy.bar`. The clone does not follow stock bar updates; re-clone after an Omarchy update if needed.

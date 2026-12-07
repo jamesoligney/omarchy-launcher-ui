@@ -1,6 +1,7 @@
 {
   "bar": {
     "background": "glassy",
+    "id": "jimmy.thinkpad-bar",
     "layout": {
       "center": [
         {

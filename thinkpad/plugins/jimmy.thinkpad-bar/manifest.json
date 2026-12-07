@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "jimmy.thinkpad-bar",
+  "name": "ThinkPad Bar",
+  "version": "1.0.0",
+  "author": "jimmy",
+  "description": "Stock bar with the menubar font set to SF Compact Display Thin",
+  "kinds": [
+    "bar"
+  ],
+  "entryPoints": {
+    "bar": "Bar.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.bar"
+  }
+}
