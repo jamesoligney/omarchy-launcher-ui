@@ -8,7 +8,8 @@ import qs.Ui
 
 // ThinkPad port of the Mac workspace tiles (jimmy.bar, 2026-12-02), minus the
 // rail: occupied + active workspaces as modular 42:27 tiles scaled to the bar,
-// 1px gap, rounded only at the row's ends, window-count dots on top (3 + '+').
+// 1px gap, rounded only at the row's ends; window count as border edges
+// (1 top, 2 +right, 3 +bottom, 4+ all four).
 // One solid accent tile slides behind the active number with squash and
 // stretch anchored to the bottom; the number wiggles as it lands. After the
 // row, a muted layout icon behind a 1px divider wiggles when the layout changes.
@@ -139,6 +140,7 @@ BarWidget {
   // ---- geometry: Mac's 42x27 tile scaled to the bar
   readonly property real tileH: Math.max(16, root.barSize - 4)
   readonly property real tileW: Math.round(tileH * 42 / 27)
+  readonly property real edge: 1.5
   readonly property real endRadius: Math.round(6 * tileH / 27)
   readonly property real trailingGap: Style.spaceReal(1.5)
   readonly property color quiet: Util.alpha(Commons.Color.foreground, 0.72)
@@ -242,8 +244,14 @@ BarWidget {
         Item {
           id: tile
           required property var modelData
+          required property int index
           readonly property bool isActive: modelData.active
           readonly property color ink: isActive ? Commons.Color.accent : root.quiet
+          // Window count as border edges, clockwise from the top, capped at 4.
+          readonly property int edges: Math.min(4, modelData.windows)
+          // Rounded row ends: keep the straight edges clear of the curve.
+          readonly property real insetL: index === 0 ? root.endRadius : 0
+          readonly property real insetR: index === root.workspaces.length - 1 ? root.endRadius : 0
           width: root.tileW
           height: root.tileH
           onIsActiveChanged: if (isActive && root.settled) number.wiggle()
@@ -251,36 +259,13 @@ BarWidget {
           WiggleText {
             id: number
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: tile.modelData.windows > 0 ? 2 : 0
             text: String(tile.modelData.slot)
             color: tile.ink
           }
-          Row {
-            visible: tile.modelData.windows > 0
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: 2
-            spacing: 3
-            Repeater {
-              model: Math.min(3, tile.modelData.windows)
-              Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: 2.5; height: 2.5; radius: 1.25
-                color: tile.ink
-                opacity: tile.isActive ? 0.85 : 0.70
-              }
-            }
-            Text {
-              visible: tile.modelData.windows > 3
-              anchors.verticalCenter: parent.verticalCenter
-              text: "+"
-              color: tile.ink
-              opacity: tile.isActive ? 0.85 : 0.70
-              font.family: root.fontFamily
-              font.pixelSize: 7
-              font.weight: Font.Bold
-            }
-          }
+          Rectangle { visible: tile.edges >= 1; x: tile.insetL; y: 0; width: tile.width - tile.insetL - tile.insetR; height: root.edge; color: tile.ink }
+          Rectangle { visible: tile.edges >= 2; x: tile.width - root.edge; y: tile.insetR; width: root.edge; height: tile.height - 2 * tile.insetR; color: tile.ink }
+          Rectangle { visible: tile.edges >= 3; x: tile.insetL; y: tile.height - root.edge; width: tile.width - tile.insetL - tile.insetR; height: root.edge; color: tile.ink }
+          Rectangle { visible: tile.edges >= 4; x: 0; y: tile.insetL; width: root.edge; height: tile.height - 2 * tile.insetL; color: tile.ink }
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

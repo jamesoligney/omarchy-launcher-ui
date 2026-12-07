@@ -75,10 +75,11 @@ Item {
   // Resolves through fontconfig at paint time (Style.font.family defaults
   // to "monospace"), so changing the system font (via `omarchy-font-set`)
   // updates the bar without a reload.
-  // jimmy.thinkpad-bar: the only change from stock omarchy.bar. Thin face
-  // (own family via ~/.config/fontconfig/conf.d/60-sf-compact-display-thin.conf);
-  // "SF Compact Display" here would give the Medium face.
-  property string fontFamily: "SF Compact Display Thin"
+  // jimmy.thinkpad-bar: the only change from stock omarchy.bar. Medium face;
+  // Thin has its own family ("SF Compact Display Thin", via
+  // ~/.config/fontconfig/conf.d/60-sf-compact-display-thin.conf), so this
+  // name can only resolve to Medium.
+  property string fontFamily: "SF Compact Display"
   // Bound to the central Color singleton so the bar tracks shell.toml's
   // [bar] section. Property names kept for the rest of this file's bindings.
   property color themeForeground: Commons.Color.bar.text
