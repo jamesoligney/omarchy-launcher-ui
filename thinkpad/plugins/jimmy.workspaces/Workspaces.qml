@@ -11,7 +11,7 @@ import qs.Ui
 // 1px gap, rounded only at the row's ends, window-count dots on top (3 + '+').
 // One solid accent tile slides behind the active number with squash and
 // stretch anchored to the bottom; the number wiggles as it lands. After the
-// row, one tile shows the layout (T / S / F) and wiggles when it changes.
+// row, a muted layout icon behind a 1px divider wiggles when the layout changes.
 // Disable: put "omarchy.workspaces" back in shell.json.
 BarWidget {
   id: root
@@ -140,7 +140,6 @@ BarWidget {
   readonly property real tileH: Math.max(16, root.barSize - 4)
   readonly property real tileW: Math.round(tileH * 42 / 27)
   readonly property real endRadius: Math.round(6 * tileH / 27)
-  readonly property real layoutGap: Style.space(3)
   readonly property real trailingGap: Style.spaceReal(1.5)
   readonly property color quiet: Util.alpha(Commons.Color.foreground, 0.72)
   readonly property color trackColor: Util.alpha(Commons.Color.foreground, 0.10)
@@ -152,33 +151,34 @@ BarWidget {
   Timer { interval: 1500; running: true; onTriggered: root.settled = true }
 
   readonly property real rowWidth: workspaces.length * (tileW + 1) - (workspaces.length > 0 ? 1 : 0)
-  implicitWidth: rowWidth + (modeLetter !== "" ? layoutGap + tileW : 0) + trailingGap
+  implicitWidth: rowWidth + (modeLetter !== "" ? chipGap * 2 + 1 + iconSize : 0) + trailingGap
   implicitHeight: root.barSize
 
   // Mac's wiggle, kept exactly: -16, +13, -8, +4 with a 1.22 pop, ~400ms.
+  component Wiggle: ParallelAnimation {
+    id: w
+    property Item item
+    SequentialAnimation {
+      PauseAnimation { duration: 110 }
+      NumberAnimation { target: w.item; property: "rotation"; to: -16; duration: 70; easing.type: Easing.OutQuad }
+      NumberAnimation { target: w.item; property: "rotation"; to: 13; duration: 95; easing.type: Easing.InOutQuad }
+      NumberAnimation { target: w.item; property: "rotation"; to: -8; duration: 85; easing.type: Easing.InOutQuad }
+      NumberAnimation { target: w.item; property: "rotation"; to: 4; duration: 75; easing.type: Easing.InOutQuad }
+      NumberAnimation { target: w.item; property: "rotation"; to: 0; duration: 65; easing.type: Easing.InOutQuad }
+    }
+    SequentialAnimation {
+      PauseAnimation { duration: 110 }
+      NumberAnimation { target: w.item; property: "scale"; to: 1.22; duration: 70; easing.type: Easing.OutQuad }
+      NumberAnimation { target: w.item; property: "scale"; to: 1.0; duration: 250; easing.type: Easing.OutCubic }
+    }
+  }
   component WiggleText: Text {
     id: wt
-    function wiggle() { spin.restart(); pop.restart() }
+    function wiggle() { anim.restart() }
     font.family: root.fontFamily
     font.pixelSize: 18
     renderType: Text.NativeRendering
-    SequentialAnimation on rotation {
-      id: spin
-      running: false
-      PauseAnimation { duration: 110 }
-      NumberAnimation { to: -16; duration: 70; easing.type: Easing.OutQuad }
-      NumberAnimation { to: 13; duration: 95; easing.type: Easing.InOutQuad }
-      NumberAnimation { to: -8; duration: 85; easing.type: Easing.InOutQuad }
-      NumberAnimation { to: 4; duration: 75; easing.type: Easing.InOutQuad }
-      NumberAnimation { to: 0; duration: 65; easing.type: Easing.InOutQuad }
-    }
-    SequentialAnimation on scale {
-      id: pop
-      running: false
-      PauseAnimation { duration: 110 }
-      NumberAnimation { to: 1.22; duration: 70; easing.type: Easing.OutQuad }
-      NumberAnimation { to: 1.0; duration: 250; easing.type: Easing.OutCubic }
-    }
+    Wiggle { id: anim; item: wt }
   }
 
   Item {
@@ -292,25 +292,59 @@ BarWidget {
     }
   }
 
-  // ---- layout indicator: one tile, rounded both ends, letter wiggles on change
+  // ---- layout indicator: a quiet status chip, not a tile. 1px divider, then
+  // a drawn icon (floating: overlapping squares, tiling: split panes,
+  // scrolling: a strip of cards) that wiggles when the layout changes.
+  readonly property real chipGap: Style.space(3)
+  readonly property real iconSize: 14
+  readonly property color muted: Util.alpha(Commons.Color.foreground, 0.55)
+
   Rectangle {
     visible: root.modeLetter !== ""
-    x: root.rowWidth + root.layoutGap
+    x: root.rowWidth + root.chipGap
     anchors.verticalCenter: parent.verticalCenter
-    width: root.tileW
-    height: root.tileH
-    radius: root.endRadius
-    color: root.trackColor
+    width: 1
+    height: Math.round(root.tileH * 0.6)
+    color: Util.alpha(Commons.Color.foreground, 0.45)
+  }
 
-    WiggleText {
-      id: letter
-      anchors.centerIn: parent
-      text: root.modeLetter
-      color: Commons.Color.accent
-      onTextChanged: if (root.settled) wiggle()
+  Item {
+    id: icon
+    visible: root.modeLetter !== ""
+    x: root.rowWidth + root.chipGap * 2 + 1
+    anchors.verticalCenter: parent.verticalCenter
+    width: root.iconSize
+    height: root.iconSize
+    readonly property string mode: root.modeLetter
+    onModeChanged: if (root.settled) anim.restart()
+    Wiggle { id: anim; item: icon }
+
+    // Floating: two overlapping squares.
+    Item {
+      anchors.fill: parent
+      visible: icon.mode === "F"
+      Rectangle { x: 0; y: 0; width: 9; height: 9; radius: 2; color: "transparent"; border.width: 2; border.color: root.muted }
+      Rectangle { x: 5; y: 5; width: 9; height: 9; radius: 2; color: "transparent"; border.width: 2; border.color: root.muted }
+    }
+    // Tiling: a frame split into one tall pane and two stacked ones.
+    Item {
+      anchors.fill: parent
+      visible: icon.mode === "T"
+      Rectangle { anchors.fill: parent; radius: 2; color: "transparent"; border.width: 2; border.color: root.muted }
+      Rectangle { x: 6; y: 0; width: 2; height: 14; color: root.muted }
+      Rectangle { x: 6; y: 6; width: 8; height: 2; color: root.muted }
+    }
+    // Scrolling: a centred card with neighbours peeking out each side.
+    Item {
+      anchors.fill: parent
+      visible: icon.mode === "S"
+      Rectangle { x: 0; y: 3; width: 2; height: 8; radius: 1; color: root.muted }
+      Rectangle { x: 4; y: 0; width: 6; height: 14; radius: 2; color: "transparent"; border.width: 2; border.color: root.muted }
+      Rectangle { x: 12; y: 3; width: 2; height: 8; radius: 1; color: root.muted }
     }
     MouseArea {
       anchors.fill: parent
+      anchors.margins: -4
       cursorShape: Qt.PointingHandCursor
       onClicked: root.cycleLayout()
     }
