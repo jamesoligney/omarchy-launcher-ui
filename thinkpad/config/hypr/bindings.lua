@@ -51,3 +51,22 @@ hl.unbind("SUPER + CTRL + E")
 hl.unbind("SUPER + CTRL + V")
 o.bind("ALT + E", "Emojis and symbols (Vicinae)", "vicinae cmd launch core:search-emojis")
 o.bind("ALT + V", "Clipboard history (Vicinae)", "vicinae cmd launch clipboard:history")
+
+-- Super+O pop-out (float & pin): stock pops at 1300x900, taller than this
+-- screen (1536x864 logical), so the centred window ran up under the bar.
+-- 1152x648 (75%, 16:9) centres at y=108, clear of the 26px bar.
+hl.unbind("SUPER + O")
+o.bind("SUPER + O", "Pop window out (float & pin)", "omarchy-hyprland-window-pop 1152 648")
+
+-- Alt+D leader: Alt+D, then one letter. T time, C calendar, B battery,
+-- W weather, Esc leave. Any bound letter resets the submap; any other key
+-- leaves it too (catchall), so Alt+D alone does nothing until a letter.
+o.bind("ALT + D", "Leader", hl.dsp.submap("leader"))
+pcall(hl.define_submap, "leader", "reset", function()
+  o.bind("T", "Time", [[notify-send -a Time "$(date '+%-I:%M %p')" "$(date '+%A %-d %B')"]])
+  o.bind("C", "Calendar", "omarchy-shell shell toggle omarchy.clock")
+  o.bind("B", "Battery and power", "omarchy-shell shell toggle omarchy.power")
+  o.bind("W", "Weather", "omarchy-shell shell toggle omarchy.weather")
+  o.bind("Escape", "Leave the leader", hl.dsp.submap("reset"))
+  hl.bind("catchall", hl.dsp.submap("reset"))
+end)
