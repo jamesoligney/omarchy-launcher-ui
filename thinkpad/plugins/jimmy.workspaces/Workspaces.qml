@@ -8,8 +8,8 @@ import qs.Ui
 
 // ThinkPad port of the Mac workspace tiles (jimmy.bar, 2026-12-02), minus the
 // rail: occupied + active workspaces as modular 42:27 tiles scaled to the bar,
-// 1px gap, rounded only at the row's ends; window count as a segmented tick
-// on each tile's right edge (1-4 segments, capped at 4).
+// 1px gap, rounded only at the row's ends; window count as a segmented bar
+// flush with each tile's left edge (1-4 segments, capped at 4).
 // One solid accent tile slides behind the active number with squash and
 // stretch anchored to the bottom; the number wiggles as it lands. After the
 // row, a muted layout icon behind a 1px divider wiggles when the layout changes.
@@ -140,7 +140,8 @@ BarWidget {
   // ---- geometry: Mac's 42x27 tile scaled to the bar
   readonly property real tileH: Math.max(16, root.barSize - 4)
   readonly property real tileW: Math.round(tileH * 42 / 27)
-  readonly property real tickInset: 4
+  readonly property real segW: 2.5
+  readonly property real segGap: 2
   readonly property real endRadius: Math.round(6 * tileH / 27)
   readonly property real trailingGap: Style.spaceReal(1.5)
   readonly property color quiet: Util.alpha(Commons.Color.foreground, 0.72)
@@ -244,6 +245,7 @@ BarWidget {
         Item {
           id: tile
           required property var modelData
+          required property int index
           readonly property bool isActive: modelData.active
           readonly property color ink: isActive ? Commons.Color.accent : root.quiet
           width: root.tileW
@@ -256,16 +258,27 @@ BarWidget {
             text: String(tile.modelData.slot)
             color: tile.ink
           }
-          // Window count: a segmented tick on the right edge, 1-4 segments.
-          Column {
-            visible: tile.modelData.windows > 0
-            anchors.right: parent.right
-            anchors.rightMargin: root.tickInset
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            Repeater {
-              model: Math.min(4, tile.modelData.windows)
-              Rectangle { width: 2; height: 3; radius: 1; color: tile.ink; opacity: 0.7 }
+          // Window count: a segmented bar flush with the left edge. One window
+          // is a short centred segment (so it never reads as an outline); 2-4
+          // fill the height and the gaps show the count. Capped at 4.
+          readonly property int segments: Math.min(4, modelData.windows)
+          // Where the tile's left corners are rounded (row start, or the pill),
+          // keep the bar inside the curve.
+          readonly property real pad: index === 0 || isActive ? Math.ceil(root.endRadius * 0.6) : 1
+          readonly property real span: height - pad * 2
+          readonly property real segH: segments <= 1 ? Math.round(height * 0.45)
+            : (span - root.segGap * (segments - 1)) / segments
+          Repeater {
+            model: tile.segments
+            Rectangle {
+              required property int index
+              x: 0
+              y: tile.segments === 1 ? (tile.height - height) / 2 : tile.pad + index * (tile.segH + root.segGap)
+              width: root.segW
+              height: tile.segH
+              radius: 1
+              color: tile.ink
+              opacity: 0.7
             }
           }
           MouseArea {

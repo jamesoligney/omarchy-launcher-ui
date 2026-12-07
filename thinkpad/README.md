@@ -2,7 +2,7 @@
 
 ThinkPad X1 Carbon 6th, 1920x1080, stock `omarchy.bar` (26px). Mac work stays on `master`.
 
-- `plugins/jimmy.workspaces/` — live at `~/.config/omarchy/plugins/jimmy.workspaces/`. Port of the Mac workspace tiles without the rail: 42:27 tiles scaled to the bar (22px tall), 1px gap, rounded row ends, 18px numbers, window count as a segmented tick on the tile's right edge (1-4 segments, cap 4), sliding accent tile with squash/stretch anchored to the bottom, Mac number wiggle (-16/+13/-8/+4, 1.22 pop, ~400ms). After the row: 1px divider, then a muted drawn layout icon (floating: overlapping squares, tiling: split panes, scrolling: card strip), live on Super+L (IPC target `omarchy.workspaces refresh`), same wiggle on change.
+- `plugins/jimmy.workspaces/` — live at `~/.config/omarchy/plugins/jimmy.workspaces/`. Port of the Mac workspace tiles without the rail: 42:27 tiles scaled to the bar (22px tall), 1px gap, rounded row ends, 18px numbers, window count as a segmented bar flush with the tile's left edge (1 short centred segment; 2-4 fill the height, gaps show the count; cap 4), sliding accent tile with squash/stretch anchored to the bottom, Mac number wiggle (-16/+13/-8/+4, 1.22 pop, ~400ms). After the row: 1px divider, then a muted drawn layout icon (floating: overlapping squares, tiling: split panes, scrolling: card strip), live on Super+L (IPC target `omarchy.workspaces refresh`), same wiggle on change.
 - `config/omarchy/shell.json` — bar layout using `jimmy.workspaces`.
 
 Disable / revert to stock: in `~/.config/omarchy/shell.json` change `"jimmy.workspaces"` to `"omarchy.workspaces"`, then `omarchy restart shell` (never `refresh`).
