@@ -458,8 +458,10 @@ Panel {
     readonly property real paintedContentWidth: labelWidth
     anchors.fill: parent
     bar: root.bar
-    // Same size and muted ink as the time and date in jimmy.clock.
-    fontSize: Math.round(Style.font.body * 1.3)
+    // Same size and muted ink as the time and date in jimmy.clock; no side
+    // margin, so the 20px spacer before it is the whole gap.
+    fontSize: 20
+    horizontalMargin: 0
     foreground: Commons.Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.65)
     text: Commons.I18n.formatNumber(Math.round(root.batteryFraction * 100)) + "%"
     tooltipText: ""

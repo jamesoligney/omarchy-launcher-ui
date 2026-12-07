@@ -168,9 +168,10 @@ BarWidget {
     text: ""
     labelVisible: false
     hasVisualContent: true
-    fixedWidth: root.vertical ? -1 : stamp.implicitWidth + Style.space(8.75) * 2
+    fixedWidth: root.vertical ? -1 : stamp.implicitWidth
     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : -1
-    horizontalMargin: 8.75
+    // No side margin: the gaps on the right are set exactly (20px each).
+    horizontalMargin: 0
     verticalPadding: 8.75
     tooltipText: I18n.t("clock.toggleFormat")
     // The clock is text to read, not an icon to press, so a click never
@@ -183,19 +184,20 @@ BarWidget {
       else root.togglePanel()
     }
 
-    // Time, then the date after a clear gap: one size (body x1.3) and one
-    // muted ink (65%), matching the battery percent in jimmy.power.
+    // Time, then the date after a 20px gap: one size (20px) and one muted
+    // ink (65%), matching the battery percent in jimmy.power; the spacer
+    // before it in shell.json is 20px too, so all the gaps are equal.
     Row {
       id: stamp
       visible: !root.vertical
       anchors.centerIn: parent
-      spacing: Style.space(20)
+      spacing: 20
       Text {
         anchors.baseline: dateLabel.baseline
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("timeFormat", "h:mm AP"))
         color: Util.alpha(button.foreground, 0.65)
         font.family: button.fontFamily
-        font.pixelSize: Math.round(Style.font.body * 1.3)
+        font.pixelSize: 20
         renderType: Text.NativeRendering
       }
       Text {
@@ -204,7 +206,7 @@ BarWidget {
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("dateFormat", "ddd d MMM"))
         color: Util.alpha(button.foreground, 0.65)
         font.family: button.fontFamily
-        font.pixelSize: Math.round(Style.font.body * 1.3)
+        font.pixelSize: 20
         renderType: Text.NativeRendering
       }
     }
