@@ -183,8 +183,8 @@ BarWidget {
       else root.togglePanel()
     }
 
-    // Time first, full ink; then the date, muted, after a clear gap. Both a
-    // step up from the bar's body size.
+    // Time, then the date after a clear gap: one size (body x1.3) and one
+    // muted ink (65%), matching the battery percent in jimmy.power.
     Row {
       id: stamp
       visible: !root.vertical
@@ -193,7 +193,7 @@ BarWidget {
       Text {
         anchors.baseline: dateLabel.baseline
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("timeFormat", "h:mm AP"))
-        color: button.foreground
+        color: Util.alpha(button.foreground, 0.65)
         font.family: button.fontFamily
         font.pixelSize: Math.round(Style.font.body * 1.3)
         renderType: Text.NativeRendering
@@ -204,7 +204,7 @@ BarWidget {
         text: root.displayDate.toLocaleString(root.formatLocale, root.setting("dateFormat", "ddd d MMM"))
         color: Util.alpha(button.foreground, 0.65)
         font.family: button.fontFamily
-        font.pixelSize: Math.round(Style.font.body * 1.15)
+        font.pixelSize: Math.round(Style.font.body * 1.3)
         renderType: Text.NativeRendering
       }
     }
