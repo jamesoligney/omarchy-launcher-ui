@@ -42,3 +42,12 @@ o.bind("SUPER + SHIFT + C", "Centre floating window (16:9, 75%)", function()
   hl.dispatch(hl.dsp.window.resize({ x = 1152, y = 648 }))
   hl.dispatch(hl.dsp.window.move({ x = 192, y = 108 }))
 end)
+
+-- Emoji and clipboard pickers are Vicinae's, on Alt+E / Alt+V (2026-12-07).
+-- The stock Super+Ctrl+E / Super+Ctrl+V (Omarchy pickers) are dropped.
+-- Right Alt alone is push-to-talk and Alt+Space toggles dictation; neither
+-- is touched here.
+hl.unbind("SUPER + CTRL + E")
+hl.unbind("SUPER + CTRL + V")
+o.bind("ALT + E", "Emojis and symbols (Vicinae)", "vicinae cmd launch core:search-emojis")
+o.bind("ALT + V", "Clipboard history (Vicinae)", "vicinae cmd launch clipboard:history")
