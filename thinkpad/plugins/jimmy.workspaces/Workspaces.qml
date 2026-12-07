@@ -260,25 +260,36 @@ BarWidget {
           }
           // Window count: a segmented bar flush with the left edge. One window
           // is a short centred segment (so it never reads as an outline); 2-4
-          // fill the height and the gaps show the count. Capped at 4.
+          // fill the full height, the gaps show the count, and the end
+          // segments follow the tile's rounded corners. Capped at 4.
           readonly property int segments: Math.min(4, modelData.windows)
-          // Where the tile's left corners are rounded (row start, or the pill),
-          // keep the bar inside the curve.
-          readonly property real pad: index === 0 || isActive ? Math.ceil(root.endRadius * 0.6) : 1
-          readonly property real span: height - pad * 2
+          // The tile's left corner radius: rounded at the row start and on the pill.
+          readonly property real corner: index === 0 || isActive ? root.endRadius : 1.5
           readonly property real segH: segments <= 1 ? Math.round(height * 0.45)
-            : (span - root.segGap * (segments - 1)) / segments
+            : (height - root.segGap * (segments - 1)) / segments
           Repeater {
             model: tile.segments
-            Rectangle {
+            // Each segment clips a wider, taller rounded rectangle, so an end
+            // segment's curve is exactly the tile's corner.
+            Item {
+              id: seg
               required property int index
-              x: 0
-              y: tile.segments === 1 ? (tile.height - height) / 2 : tile.pad + index * (tile.segH + root.segGap)
+              readonly property bool first: index === 0 && tile.segments > 1
+              readonly property bool last: index === tile.segments - 1 && tile.segments > 1
+              y: tile.segments === 1 ? (tile.height - height) / 2 : index * (tile.segH + root.segGap)
               width: root.segW
               height: tile.segH
-              radius: 1
-              color: tile.ink
+              clip: seg.first || seg.last
               opacity: 0.7
+              Rectangle {
+                width: seg.clip ? root.segW + tile.corner * 2 : parent.width
+                height: seg.clip ? parent.height + tile.corner * 2 : parent.height
+                y: seg.last ? parent.height - height : 0
+                radius: seg.clip ? 0 : 1
+                topLeftRadius: seg.first ? tile.corner : radius
+                bottomLeftRadius: seg.last ? tile.corner : radius
+                color: tile.ink
+              }
             }
           }
           MouseArea {
