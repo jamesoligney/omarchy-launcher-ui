@@ -8,6 +8,8 @@ ThinkPad X1 Carbon 6th, 1920x1080, stock `omarchy.bar` (26px). Mac work stays on
 Disable / revert to stock: in `~/.config/omarchy/shell.json` change `"jimmy.workspaces"` to `"omarchy.workspaces"`, then `omarchy restart shell` (never `refresh`).
 Plugin file edits need `omarchy restart shell` to show in the live bar.
 
-Battery percent: stock `omarchy.power` option `"showPercentage": true` in `shell.json` (UPower bindings, no polling; no clone needed). Revert: remove that key, or right-click the battery icon.
+Battery: `plugins/jimmy.power/` is stock `omarchy.power` with the bar button swapped for a text-only one: the percent alone, no icon (UPower bindings, no polling); the panel is unchanged. Revert: in `shell.json` change `"jimmy.power"` back to `"omarchy.power"`.
+
+World clock (`omarchy.elsewhen`) removed from `centerEnd` in `shell.json`. Restore: `omarchy bar put omarchy.elsewhen --section centerEnd --index 0` (its city list is in the backup `20261207-111143-thinkpad-no-batt-icon-no-worldclock/shell.json`).
 
 Menubar font: `plugins/jimmy.thinkpad-bar/` is stock `omarchy.bar` (Bar.qml + BarModel.js) with one line changed, `fontFamily: "SF Compact Display"` (Medium); active via `omarchy bar use jimmy.thinkpad-bar`. `config/fontconfig/conf.d/60-sf-compact-display-thin.conf` (live in `~/.config/fontconfig/conf.d/`) gives the Thin face its own family so Qt can't pick Medium. Font files (Thin + Medium) are in `~/.local/share/fonts/`, not in git. Switch to the thin face: set `fontFamily` to `"SF Compact Display Thin"`. Revert to stock: `omarchy bar use omarchy.bar`. The clone does not follow stock bar updates; re-clone after an Omarchy update if needed.

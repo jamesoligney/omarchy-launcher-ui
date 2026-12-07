@@ -18,31 +18,6 @@
       ],
       "centerEnd": [
         {
-          "cities": [
-            {
-              "name": "Los Angeles",
-              "zone": "America/Los_Angeles"
-            },
-            {
-              "name": "New York",
-              "zone": "America/New_York"
-            },
-            {
-              "name": "London",
-              "zone": "Europe/London"
-            },
-            {
-              "name": "Dubai",
-              "zone": "Asia/Dubai"
-            },
-            {
-              "name": "Tokyo",
-              "zone": "Asia/Tokyo"
-            }
-          ],
-          "id": "omarchy.elsewhen"
-        },
-        {
           "id": "omarchy.weather"
         },
         {
@@ -83,8 +58,7 @@
           "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.power",
-          "showPercentage": true
+          "id": "jimmy.power"
         }
       ],
       "tray": [
