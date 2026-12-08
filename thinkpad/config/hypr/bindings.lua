@@ -33,15 +33,16 @@ hl.unbind("SUPER + SHIFT + C")
 hl.unbind("SUPER + SHIFT + E")
 hl.unbind("SUPER + SHIFT + ALT + E")
 
--- Centre the active window, floating, at 75% of the screen and exactly 16:9.
+-- Center the active window, floating, at 75% of the screen and exactly 16:9.
 -- eDP-1 is 1920x1080 at scale 1.25 (1536x864 logical), so 1152x648 at
 -- (192, 108) logical is 1440x810 at (240, 135) in real pixels. Floats with
 -- "on", not "toggle", so pressing it again keeps it there.
-o.bind("SUPER + SHIFT + C", "Centre floating window (16:9, 75%)", function()
+o.bind("SUPER + SHIFT + C", "Center floating window (16:9, 75%)", function()
   hl.dispatch(hl.dsp.window.float({ action = "on" }))
   hl.dispatch(hl.dsp.window.resize({ x = 1152, y = 648 }))
   hl.dispatch(hl.dsp.window.move({ x = 192, y = 108 }))
 end)
+o.bind("ALT + C", "Center floating window (keep size)", hl.dsp.window.center())
 
 -- Emoji and clipboard pickers are Vicinae's, on Alt+E / Alt+V (2026-12-07).
 -- The stock Super+Ctrl+E / Super+Ctrl+V (Omarchy pickers) are dropped.
@@ -73,8 +74,8 @@ end
 o.bind("ALT + SPACE", "Dictation: let go to send", dictation_release, { release = true, transparent = true, ignore_mods = true, non_consuming = true })
 
 -- Super+O pop-out (float & pin): stock pops at 1300x900, taller than this
--- screen (1536x864 logical), so the centred window ran up under the bar.
--- 1152x648 (75%, 16:9) centres at y=108, clear of the 26px bar.
+-- screen (1536x864 logical), so the centered window ran up under the bar.
+-- 1152x648 (75%, 16:9) centers at y=108, clear of the 26px bar.
 hl.unbind("SUPER + O")
 o.bind("SUPER + O", "Pop window out (float & pin)", "omarchy-hyprland-window-pop 1152 648")
 
