@@ -54,15 +54,6 @@
 -- o.transparent_window("my-app")
 -- o.transparent_window("my-app", "0.9 0.85") -- Custom active/inactive opacity.
 
--- ThinkPad (2026-12-07): no window decoration on any window, tiled or floating.
--- Titlebars come from Omarchy's hyprbars plugin (loaded by the stock
--- workspace-modes.lua), which re-enables itself on load, so every window
--- opts out by rule instead.
-hl.config({ general = { border_size = 0 } })
-if hl.plugin and hl.plugin.hyprbars then
-  hl.window_rule({ match = { class = ".*" }, ["hyprbars:no_bar"] = true })
-end
-
 -- New floating windows open at 75% of the screen, exactly 16:9, centred:
 -- 1152x648 at (192,108) logical = 1440x810 at (240,135) physical (scale 1.25),
 -- the same spot as Super+Shift+C, below the 26px bar. Done on open, not by
