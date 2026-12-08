@@ -1,40 +1,47 @@
 {
   "bar": {
-    "background": "glassy",
+    "background": "opaque",
     "id": "jimmy.thinkpad-bar",
     "layout": {
+      "center": [
+        {
+          "id": "jimmy.workspaces"
+        }
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
       "left": [
         {
-          "id": "digitalpals.model-usage",
-          "usageSource": "direct",
-          "proxyUrl": "http://127.0.0.1:8317",
-          "proxyKeyFile": "",
-          "keeperUrl": "",
-          "keeperPasswordFile": "",
-          "enabledProviders": [
-            "claude"
-          ],
+          "barDisplayMode": "Percentages",
           "barProviders": [
             "claude",
             "codex",
             "kimi"
           ],
-          "liveAccountActivity": true,
-          "hideAccountEmails": true,
-          "squareUsageCards": true,
-          "barDisplayMode": "Percentages",
-          "refreshIntervalSec": 300,
-          "warningThreshold": 25,
-          "criticalThreshold": 10,
+          "costFuseboxConnection": "limits",
+          "costFuseboxKeyFile": "",
+          "costFuseboxUrl": "",
+          "costHistorySource": "auto",
           "costLocalProviders": [
             "claude"
           ],
-          "costHistorySource": "auto",
           "costPriceOverrides": "{}",
           "costT3Servers": "[]",
-          "costFuseboxConnection": "limits",
-          "costFuseboxUrl": "",
-          "costFuseboxKeyFile": ""
+          "criticalThreshold": 10,
+          "enabledProviders": [
+            "claude"
+          ],
+          "hideAccountEmails": true,
+          "id": "digitalpals.model-usage",
+          "keeperPasswordFile": "",
+          "keeperUrl": "",
+          "liveAccountActivity": true,
+          "proxyKeyFile": "",
+          "proxyUrl": "http://127.0.0.1:8317",
+          "refreshIntervalSec": 300,
+          "squareUsageCards": true,
+          "usageSource": "direct",
+          "warningThreshold": 25
         },
         {
           "id": "omarchy.tray"
@@ -67,18 +74,11 @@
           "id": "omarchy.system-update"
         }
       ],
-      "centerBegin": [],
-      "center": [
-        {
-          "id": "jimmy.workspaces"
-        }
-      ],
-      "centerEnd": [],
       "right": [
         {
+          "dateFormat": "ddd d MMM",
           "id": "jimmy.clock",
-          "timeFormat": "h:mm AP",
-          "dateFormat": "ddd d MMM"
+          "timeFormat": "h:mm AP"
         },
         {
           "id": "omarchy.spacer",
@@ -106,6 +106,12 @@
     },
     "position": "top"
   },
+  "cloneSourceRestores": [
+    "afterburn.lock"
+  ],
+  "disabledPlugins": [
+    "omarchy.lock"
+  ],
   "dock": {
     "pinned": [
       "folio",
@@ -127,14 +133,14 @@
       "id": "afterburn.lock"
     },
     {
-      "id": "wmfeht.border-fx"
+      "id": "wmfeht.border-fx",
+      "shimmer": true,
+      "shimmerDeg": 180,
+      "shimmerHz": 0.45,
+      "lobe": 0.3,
+      "shimmerScaleMin": 0.75,
+      "shimmerScaleMax": 1.45
     }
   ],
-  "version": 1,
-  "disabledPlugins": [
-    "omarchy.lock"
-  ],
-  "cloneSourceRestores": [
-    "afterburn.lock"
-  ]
+  "version": 1
 }
