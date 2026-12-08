@@ -35,3 +35,8 @@ hl.layer_rule({
   match = { namespace = "^omarchy-bar$" },
   ignore_alpha = 0.55,
 })
+
+-- wmfeht.border-fx (Omarchy plugin control plane; pcall if the file is missing)
+pcall(require, "hypr.border-fx")
+
+do local d = debug.getinfo(1, "S").source:match("^@(.*/)") or os.getenv("HOME") .. "/.config/hypr/"; local p = d .. "tricky-tiles.lua"; local f = io.open(p); if f then f:close(); dofile(p) end end -- Tricky Tiles (remove via its panel)
