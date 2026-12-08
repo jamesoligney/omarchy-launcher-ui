@@ -806,9 +806,12 @@ Item {
   // cutout leaves a sliver of every window peeking out beside the camera, so
   // the cutout is this panel's minimum sensible top-bar height. An
   // intentionally taller bar still wins.
+  // jimmy.thinkpad-bar: a horizontal bar is pillGap taller above and below
+  // the widgets, so each section floats as a pill (SectionPill).
+  readonly property int pillGap: 3
   function thicknessFor(screen) {
     if (root.vertical || !screen) return root.barSize
-    return Math.max(root.barSize, BarModel.notchFloor(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, root.panelModeFor(screen), Style.bar.notchHeight))
+    return Math.max(root.barSize + 2 * root.pillGap, BarModel.notchFloor(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, root.panelModeFor(screen), Style.bar.notchHeight))
   }
 
   // Each screen's bar thickness, by screen name: barSize, or more where a notch
@@ -2284,7 +2287,11 @@ Item {
           drawn: !barWindow.centerBesideRight
         }
 
+        SectionPill { target: leftModules }
+        SectionPill { target: rightModules }
+
         LeftModules {
+          id: leftModules
           window: barWindow
           pool: horizontalPool
           anchors.left: parent.left
@@ -2603,6 +2610,23 @@ Item {
     }
   }
 
+  // jimmy.thinkpad-bar: a section's floating pill, theme-tinted from the bar
+  // text, barSize tall and centered in the taller bar. Given a target it
+  // wraps it; otherwise x and width are set by the user.
+  component SectionPill: Rectangle {
+    property Item target: null
+    readonly property int padX: 6
+    visible: !!target && target.width > 0
+    x: target ? target.x - padX : 0
+    width: target ? target.width + 2 * padX : 0
+    height: root.barSize
+    anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+    radius: height / 2
+    color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.07)
+    border.width: 1
+    border.color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.08)
+  }
+
   component LeftModules: ModuleList {
     keys: root.layoutWidgets.sections.left
     region: "left"
@@ -2653,6 +2677,12 @@ Item {
 
     implicitWidth: root.vertical ? root.barSize : beginList.width + centerBox.width + endList.width
     implicitHeight: root.vertical ? beginList.height + centerBox.height + endList.height : root.barSize
+
+    SectionPill {
+      visible: sections.active && !root.vertical && centerBox.extent > 0
+      x: beginList.x - padX
+      width: endList.x + endList.width - beginList.x + 2 * padX
+    }
 
     ModuleList {
       id: beginList

@@ -5,6 +5,38 @@
     "layout": {
       "left": [
         {
+          "id": "digitalpals.model-usage",
+          "usageSource": "direct",
+          "proxyUrl": "http://127.0.0.1:8317",
+          "proxyKeyFile": "",
+          "keeperUrl": "",
+          "keeperPasswordFile": "",
+          "enabledProviders": [
+            "claude"
+          ],
+          "barProviders": [
+            "claude",
+            "codex",
+            "kimi"
+          ],
+          "liveAccountActivity": true,
+          "hideAccountEmails": true,
+          "squareUsageCards": true,
+          "barDisplayMode": "Percentages",
+          "refreshIntervalSec": 300,
+          "warningThreshold": 25,
+          "criticalThreshold": 10,
+          "costLocalProviders": [
+            "claude"
+          ],
+          "costHistorySource": "auto",
+          "costPriceOverrides": "{}",
+          "costT3Servers": "[]",
+          "costFuseboxConnection": "limits",
+          "costFuseboxUrl": "",
+          "costFuseboxKeyFile": ""
+        },
+        {
           "id": "omarchy.tray"
         },
         {

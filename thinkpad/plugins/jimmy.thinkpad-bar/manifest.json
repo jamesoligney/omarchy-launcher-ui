@@ -4,7 +4,7 @@
   "name": "ThinkPad Bar",
   "version": "1.0.0",
   "author": "jimmy",
-  "description": "Stock bar with the menubar font set to SF Compact Display Thin",
+  "description": "Stock bar with SF Compact Display Medium and each section as a floating pill",
   "kinds": [
     "bar"
   ],
