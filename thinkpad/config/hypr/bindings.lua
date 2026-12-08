@@ -91,3 +91,7 @@ pcall(hl.define_submap, "leader", "reset", function()
   o.bind("Escape", "Leave the leader", hl.dsp.submap("reset"))
   hl.bind("catchall", hl.dsp.submap("reset"))
 end)
+
+-- Alt+L cycles the workspace layout (2026-12-08). Unlike stock Super+L, a
+-- window floated by hand is tiled too when the layout turns tiled or scrolling.
+o.bind("ALT + L", "Cycle workspace layout", os.getenv("HOME") .. "/.local/bin/layout-cycle")

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Cycle the active workspace's layout (Omarchy's toggle), then tile the
+# windows floated by hand too, so every window follows a change to tiling or
+# scrolling. Pinned windows stay floating.
+omarchy-hyprland-workspace-layout-toggle "$@" || exit
+[[ $(omarchy-hyprland-workspace-layout-current) == floating ]] && exit
+ws=$(hyprctl activeworkspace -j | jq -r '.id')
+hyprctl eval "for _, w in ipairs(hl.get_workspace_windows(\"$ws\")) do
+  if w.floating and not w.pinned then hl.dispatch(hl.dsp.window.float({ action = \"off\", window = w })) end
+end" >/dev/null
