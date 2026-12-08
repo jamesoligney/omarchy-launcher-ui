@@ -93,9 +93,6 @@
         },
         {
           "id": "jimmy.weather"
-        },
-        {
-          "id": "hyprimate"
         }
       ],
       "tray": [
@@ -104,6 +101,9 @@
         },
         {
           "id": "io.github.denonmaryland.tricky-tiles"
+        },
+        {
+          "id": "hyprimate"
         }
       ]
     },
