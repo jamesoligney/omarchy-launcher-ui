@@ -47,3 +47,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: Border FX ported to Hyprland 0.57 (patches/border-fx-hyprland-0.57.patch, applied in the plugin checkout): moved headers, ctx-based decoration/pass-element API, presentation() rounding/floatingOffset, WINDOW_STATE_PINNED, shared decoration pointer. Builds; logic tests pass; all Hyprland symbols resolve. NOT yet loaded (waits for James away from the machine).
 - 2026-12-07: Afterburn border/glow off again (border_size 0, no_shadow rule); Border FX (ported) draws the ring.
 - 2026-12-07: Border FX shimmer: shimmerDeg 180 (wanders the whole ring), Mac motion values shimmerHz 0.45, lobe 0.3, scale 0.75-1.45. Plugin has no steady-rotation mode.
+- 2026-12-07: Border FX effect ripple; shimmerDeg back to the Mac 35.
