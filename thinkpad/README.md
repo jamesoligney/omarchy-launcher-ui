@@ -42,3 +42,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: hyprfocus feel: shrink 0.97, plain ease in (100ms), Lively spring out (304.617/26.18, speed 3.6) instead of easeInOutBack.
 - 2026-12-07: hyprfocus removed: .so deleted, hyprfocus.lua now only disables it until the next login (delete it and its require line after a restart).
 - 2026-12-07: Klack prep: ~/.config/klack/cherry-mx-red = Mechvibes "CherryMX Red - PBT" (hainguyents13/mechvibes @ 48908ce) cut into per-key WAVs (key press sounds only); systemd drop-in sets KLACK_SOUNDPACK. Package install + input group pending (needs sudo).
+- 2026-12-07: Klack built from source (v1.1.0, sha256 checked) into ~/.local/bin/klack: AUR PKGBUILD fails on Zig 0.17 (--global-cache-dir; wav dep uses .ReleaseSmall, renamed .small, patched in ~/.local/src/klack only). User unit ~/.config/systemd/user/klack.service. Pack names verified against klack --list-keys.
