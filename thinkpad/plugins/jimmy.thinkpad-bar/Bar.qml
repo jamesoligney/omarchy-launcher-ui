@@ -809,9 +809,11 @@ Item {
   // jimmy.thinkpad-bar: a horizontal bar is pillGap taller above and below
   // the widgets, so each section floats as a pill (SectionPill).
   readonly property int pillGap: 3
+  // How much deeper a pill is than the widgets, split above and below them.
+  readonly property int pillDepth: 6
   function thicknessFor(screen) {
     if (root.vertical || !screen) return root.barSize
-    return Math.max(root.barSize + 2 * root.pillGap, BarModel.notchFloor(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, root.panelModeFor(screen), Style.bar.notchHeight))
+    return Math.max(root.barSize + root.pillDepth + 2 * root.pillGap, BarModel.notchFloor(root.displayCutouts, root.position, screen.name, screen.width, screen.height, screen.devicePixelRatio, root.panelModeFor(screen), Style.bar.notchHeight))
   }
 
   // Each screen's bar thickness, by screen name: barSize, or more where a notch
@@ -2616,7 +2618,7 @@ Item {
     visible: !!target && target.width > 0
     x: target ? target.x - padX : 0
     width: target ? target.width + 2 * padX : 0
-    height: root.barSize
+    height: root.barSize + root.pillDepth
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     radius: height / 2
     color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)

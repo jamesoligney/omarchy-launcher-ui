@@ -30,3 +30,4 @@ New floating windows (2026-12-07, `~/.config/hypr/looknfeel.lua`, snapshot `conf
 No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprbars:no_bar` rule matching `float = true`. Borders and tiled windows unchanged; app-drawn bars (Helium web apps) are not affected. Revert: delete that block (backup `20261207-132815-thinkpad-no-titlebar-floating`).
 - 2026-12-07: bar sections are floating pills (jimmy.thinkpad-bar SectionPill); bar 26 → 32px (pillGap 3). Model usage moved to far left of the bar.
 - 2026-12-07: no strip fill across the top; pills carry the glass fill; pill side padding 6 → 18px; left/right sections inset 8 → 24px so pills clear the screen edges.
+- 2026-12-07: pills 6px deeper (26 → 32, pillDepth); bar 32 → 38px.
