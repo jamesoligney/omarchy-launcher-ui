@@ -140,7 +140,14 @@
       "lobe": 0.3,
       "shimmerScaleMin": 0.75,
       "shimmerScaleMax": 1.45,
-      "effect": "shiny"
+      "effect": "shiny",
+      "gradient": [
+        "rgba(f59145ee)",
+        "rgba(f5914500)"
+      ],
+      "colA": "rgba(f59145ee)",
+      "colB": "rgba(f5914500)",
+      "baseColor": "rgba(3d2614dd)"
     }
   ],
   "version": 1

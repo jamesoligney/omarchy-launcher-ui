@@ -1,0 +1,20 @@
+#!/bin/bash
+# Border FX ring in the current theme's accent: writes the accent into the
+# wmfeht.border-fx entry of shell.json (the plugin regenerates hypr/border-fx.lua).
+# Wrap stroke uses the theme's selection colour. Runs on every theme switch.
+set -eu
+colors="$HOME/.local/state/omarchy/current/theme/colors.toml"
+shell="$HOME/.config/omarchy/shell.json"
+get() { sed -nE "s/^$1[[:space:]]*=[[:space:]]*\"#?([0-9a-fA-F]{6})\".*/\1/p" "$colors" | head -1; }
+acc=$(get accent); sel=$(get selection)
+[[ -n $acc && -f $shell ]] || exit 0
+sel=${sel:-$acc}
+tmp=$(mktemp "$shell.XXXX")
+jq --arg a "$acc" --arg s "$sel" '
+  (.plugins[] | select(.id == "wmfeht.border-fx")) |= (. + {
+    gradient: ["rgba(\($a)ee)", "rgba(\($a)00)"],
+    colA: "rgba(\($a)ee)", colB: "rgba(\($a)00)",
+    baseColor: "rgba(\($s)dd)"
+  })' "$shell" > "$tmp"
+cmp -s "$tmp" "$shell" && { rm -f "$tmp"; exit 0; }
+cat "$tmp" > "$shell" && rm -f "$tmp"
