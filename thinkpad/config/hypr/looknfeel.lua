@@ -73,6 +73,9 @@ if hl.plugin and hl.plugin.hyprbars then
   hl.window_rule({ match = { float = true }, ["hyprbars:no_bar"] = true })
 end
 
--- ThinkPad: Afterburn's border at its thinnest (1px). The glow is kept
--- minimal with `afterburn set GLOW_RANGE 4` (its floor), not here.
-hl.config({ general = { border_size = 1 } })
+-- ThinkPad: Afterburn's border and glow off; wmfeht.border-fx draws the ring
+-- (it reserves its own padding, so border_size 0 does not shift the layout).
+-- The glow is a window rule, not decoration.shadow, because afterburn-watch
+-- turns the shadow back on with hyprctl eval at every heat-level change.
+hl.config({ general = { border_size = 0 } })
+o.window(".*", { no_shadow = true })
