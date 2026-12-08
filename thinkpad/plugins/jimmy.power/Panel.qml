@@ -464,7 +464,8 @@ Panel {
     fontSize: 20
     horizontalMargin: 0
     foreground: Commons.Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.65)
-    text: Commons.I18n.formatNumber(Math.round(root.batteryFraction * 100)) + "%"
+    // Bolt before the percent while charging (not when full or held at the limit).
+    text: (root.charging ? "󱐋 " : "") + Commons.I18n.formatNumber(Math.round(root.batteryFraction * 100)) + "%"
     tooltipText: ""
     onPressed: function(b) {
       if (!root.batteryPresent) return
