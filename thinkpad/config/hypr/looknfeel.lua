@@ -66,3 +66,9 @@ hl.on("window.open", function(window)
   hl.dispatch(hl.dsp.window.resize({ x = 1152, y = 648, relative = false, window = w }))
   hl.dispatch(hl.dsp.window.move({ x = 192, y = 108, relative = false, window = w }))
 end)
+
+-- No Omarchy titlebar (hyprbars) on floating windows. Borders and tiled
+-- windows are untouched; app-drawn bars (Helium web apps) are the app's own.
+if hl.plugin and hl.plugin.hyprbars then
+  hl.window_rule({ match = { float = true }, ["hyprbars:no_bar"] = true })
+end

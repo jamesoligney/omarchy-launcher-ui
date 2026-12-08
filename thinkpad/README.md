@@ -26,3 +26,5 @@ Alt+D leader (2026-12-07, `bindings.lua`, submap "leader"): T time (notification
 Super+O: rebound to `omarchy-hyprland-window-pop 1152 648`; stock 1300x900 is taller than the 864px logical screen, so the centred pinned window ran under the bar.
 
 New floating windows (2026-12-07, `~/.config/hypr/looknfeel.lua`, snapshot `config/hypr/looknfeel.lua`): a `window.open` hook resizes/moves any floating window to 1152x648 at (192,108) logical = 1440x810 at (240,135) physical, same as Super+Shift+C (a static size rule loses to the stock 875x600 floating-window rule). The global no-border / no-titlebar change made alongside it was reverted: borders and Omarchy titlebars are stock. Helium PWA title bars (e.g. Gmail) are Helium's own frame and are left as they are.
+
+No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprbars:no_bar` rule matching `float = true`. Borders and tiled windows unchanged; app-drawn bars (Helium web apps) are not affected. Revert: delete that block (backup `20261207-132815-thinkpad-no-titlebar-floating`).
