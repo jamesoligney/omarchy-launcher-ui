@@ -24,3 +24,5 @@ Pickers (2026-12-07): Alt+E = Vicinae emojis and symbols (`vicinae cmd launch co
 
 Alt+D leader (2026-12-07, `bindings.lua`, submap "leader"): T time (notification), C calendar, B battery/power, W weather, Esc or any other key leaves. Q (tray) not bound: the stock tray has no IPC or keyboard navigation; needs a tray clone. Super+D has no leader on the ThinkPad (the Mac's lives in jimmy.bar).
 Super+O: rebound to `omarchy-hyprland-window-pop 1152 648`; stock 1300x900 is taller than the 864px logical screen, so the centred pinned window ran under the bar.
+
+No window decoration (2026-12-07, `~/.config/hypr/looknfeel.lua`, snapshot `config/hypr/looknfeel.lua`): `border_size = 0` and a `hyprbars:no_bar` rule on every window (stock titlebars plugin re-enables itself on load, so `enabled = false` doesn't stick). New floating windows: a `window.open` hook resizes/moves any floating window to 1152x648 at (192,108) logical = 1440x810 at (240,135) physical, same as Super+Shift+C (a static size rule loses to the stock 875x600 floating-window rule). Revert: delete the ThinkPad block at the end of `looknfeel.lua` (backup `20261207-131949-thinkpad-no-titlebars-float-75`).
