@@ -49,3 +49,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: Border FX shimmer: shimmerDeg 180 (wanders the whole ring), Mac motion values shimmerHz 0.45, lobe 0.3, scale 0.75-1.45. Plugin has no steady-rotation mode.
 - 2026-12-07: Border FX effect ripple; shimmerDeg back to the Mac 35.
 - 2026-12-07: Border FX back to shiny, calmer: shimmerDeg 90, shimmerHz 0.35.
+- 2026-12-07: Hyprimate (Ralfs3glitis/omarchy-hyprimate) installed; hyprimate @ 6077aa9 built for Hyprland 0.57.2 into ~/.local/share/hyprimate (needed nlohmann-json); loaded from hyprland.lua; window style cloth (liquid too subtle, smoke too heavy in the scrolling layout). Workspace transitions left off (Tricky Tiles keeps the workspace slide).
