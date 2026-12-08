@@ -135,12 +135,12 @@
     {
       "id": "wmfeht.border-fx",
       "shimmer": true,
-      "shimmerDeg": 35,
-      "shimmerHz": 0.45,
+      "shimmerDeg": 90,
+      "shimmerHz": 0.35,
       "lobe": 0.3,
       "shimmerScaleMin": 0.75,
       "shimmerScaleMax": 1.45,
-      "effect": "ripple"
+      "effect": "shiny"
     }
   ],
   "version": 1
