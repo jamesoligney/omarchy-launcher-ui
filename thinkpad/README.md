@@ -38,3 +38,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: Tricky Tiles installed (denonmaryland/omarchy-tricky-tiles), Lively preset as on the Mac: ttSpring mass 1 / stiffness 304.617 / dampening 26.18, scope everything, horizontal slidefade 45%. Swipes left off (stock 3-finger gestures).
 - 2026-12-07: Tricky Tiles swipes on, as on the Mac: 3 fingers, horizontal = workspaces (follow fingers), vertical off.
 - 2026-12-07: Tricky Tiles icon moved from the far right of the right pill into the tray (its settings panel opens from that icon, not the Style menu).
+- 2026-12-07: hyprfocus built from hyprland-plugins @ 2e03a09 (pin for Hyprland 0.57.2) into ~/.local/lib/hypr/hyprfocus.so; hypr/hyprfocus.lua: keyboard focus shrink 0.95, easeInOutBack in 1.5 / out 3. No hyprfocus config existed on the Mac branch.

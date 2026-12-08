@@ -40,3 +40,6 @@ hl.layer_rule({
 pcall(require, "hypr.border-fx")
 
 do local d = debug.getinfo(1, "S").source:match("^@(.*/)") or os.getenv("HOME") .. "/.config/hypr/"; local p = d .. "tricky-tiles.lua"; local f = io.open(p); if f then f:close(); dofile(p) end end -- Tricky Tiles (remove via its panel)
+
+-- hyprfocus: focus shrink-and-bounce (see hypr/hyprfocus.lua)
+pcall(require, "hypr.hyprfocus")
