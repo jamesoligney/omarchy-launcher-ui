@@ -31,12 +31,15 @@ if loaded() then
         animate_floating = true,
         keyboard_focus_animation = "shrink",
         mouse_focus_animation = "none",
-        shrink_percentage = 0.95,
+        shrink_percentage = 0.97,
       },
     },
   })
-  -- easeInOutBack: overshoots past full size, then settles.
-  hl.curve("hyprfocusBack", { type = "bezier", points = { { 0.68, -0.6 }, { 0.32, 1.6 } } })
-  hl.animation({ leaf = "hyprfocusIn", enabled = true, speed = 1.5, bezier = "hyprfocusBack" })
-  hl.animation({ leaf = "hyprfocusOut", enabled = true, speed = 3, bezier = "hyprfocusBack" })
+  -- A quick, plain ease in (no wind-up), then the Lively spring back out: it
+  -- overshoots past full size about 25% and settles on its own, like the
+  -- Mac. Same spring as Tricky Tiles (mass 1, stiffness 304.617, dampening 26.18).
+  hl.curve("hyprfocusEase", { type = "bezier", points = { { 0.25, 0.46 }, { 0.45, 0.94 } } })
+  hl.curve("hyprfocusSpring", { type = "spring", mass = 1, stiffness = 304.617, dampening = 26.18 })
+  hl.animation({ leaf = "hyprfocusIn", enabled = true, speed = 1, bezier = "hyprfocusEase" })
+  hl.animation({ leaf = "hyprfocusOut", enabled = true, speed = 3.6, spring = "hyprfocusSpring" })
 end
