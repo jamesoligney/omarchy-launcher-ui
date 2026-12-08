@@ -1,0 +1,267 @@
+diff --git i/hypr/src/deco.cpp w/hypr/src/deco.cpp
+index a2febae..4308dde 100644
+--- i/hypr/src/deco.cpp
++++ w/hypr/src/deco.cpp
+@@ -8,9 +8,12 @@
+ #include <vector>
+ 
+ #include <hyprland/src/Compositor.hpp>
+-#include <hyprland/src/desktop/Workspace.hpp>
++#include <hyprland/src/workspace/HLWorkspace.hpp>
++#include <hyprland/src/render/Context.hpp>
++#include <hyprland/src/render/WindowRenderPresentation.hpp>
+ #include <hyprland/src/desktop/state/FocusState.hpp>
+-#include <hyprland/src/desktop/view/Window.hpp>
++#include <hyprland/src/desktop/view/window/Window.hpp>
++#include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+ #include <hyprland/src/output/Monitor.hpp>
+ #include <hyprland/src/render/Renderer.hpp>
+ #include <hyprland/src/render/decorations/DecorationPositioner.hpp>
+@@ -190,13 +193,13 @@ CBox CShinyBorder::assignedBoxGlobal() {
+     if (!PWINDOW->m_workspace)
+         return box;
+ 
+-    if (!PWINDOW->m_pinned)
++    if (!(PWINDOW->m_state & Desktop::View::WINDOW_STATE_PINNED))
+         box.translate(PWINDOW->m_workspace->m_renderOffset->value());
+ 
+     return box;
+ }
+ 
+-void CShinyBorder::draw(PHLMONITOR pMonitor, float const& a) {
++void CShinyBorder::draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, float const& a, const Render::SWindowRenderPresentation& presentation) {
+     if (!validMapped(m_window)) {
+         stopPulse();
+         return;
+@@ -222,7 +225,7 @@ void CShinyBorder::draw(PHLMONITOR pMonitor, float const& a) {
+         return;
+ 
+     CBox outerBox = assignedBoxGlobal()
+-                        .translate(-pMonitor->m_position + PWINDOW->m_floatingOffset)
++                        .translate(-pMonitor->m_position + presentation.floatingOffset)
+                         .scale(pMonitor->m_scale)
+                         .round();
+ 
+@@ -230,9 +233,9 @@ void CShinyBorder::draw(PHLMONITOR pMonitor, float const& a) {
+         return;
+ 
+     ShinyDrawShared shared{
+-        .rounding      = sc<int>(PWINDOW->rounding() * pMonitor->m_scale),
+-        .outerRound    = sc<int>((PWINDOW->rounding() + BORDERSIZE) * pMonitor->m_scale),
+-        .roundingPower = PWINDOW->roundingPower(),
++        .rounding      = sc<int>(PWINDOW->presentation().rounding() * pMonitor->m_scale),
++        .outerRound    = sc<int>((PWINDOW->presentation().rounding() + BORDERSIZE) * pMonitor->m_scale),
++        .roundingPower = PWINDOW->presentation().roundingPower(),
+         .a             = a,
+         .borderSize    = BORDERSIZE,
+         .colA          = sc<uint64_t>(g_cfg.colA->value()),
+@@ -316,7 +319,7 @@ void CShinyBorder::draw(PHLMONITOR pMonitor, float const& a) {
+         data.haloExpandPx  = shinyHaloExpandPx(
+             shinyShaderThick(sc<float>(BORDERSIZE), sc<float>(pMonitor->m_scale)) * thickScale, data.specularHalo);
+         data.window      = m_window;
+-        g_pHyprRenderer->addPassElement(makeUnique<CShinyPassElement>(data));
++        g_pHyprRenderer->addPassElement(ctx, makeUnique<CShinyPassElement>(ctx, data));
+         return;
+     }
+ 
+@@ -332,7 +335,7 @@ void CShinyBorder::draw(PHLMONITOR pMonitor, float const& a) {
+     fallback.customPos = customPos;
+     fallback.window    = m_window;
+     for (auto& el : shinyLinearFallbackElements(fallback, pMonitor->m_scale))
+-        g_pHyprRenderer->addPassElement(std::move(el));
++        g_pHyprRenderer->addPassElement(ctx, std::move(el));
+ }
+ 
+ eDecorationType CShinyBorder::getDecorationType() {
+diff --git i/hypr/src/deco.hpp w/hypr/src/deco.hpp
+index 5ac7a21..20fe637 100644
+--- i/hypr/src/deco.hpp
++++ w/hypr/src/deco.hpp
+@@ -16,7 +16,7 @@ class CShinyBorder : public IHyprWindowDecoration {
+ 
+     virtual SDecorationPositioningInfo getPositioningInfo() override;
+     virtual void                       onPositioningReply(const SDecorationPositioningReply& reply) override;
+-    virtual void                       draw(PHLMONITOR pMonitor, float const& a) override;
++    virtual void                       draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, float const& a, const Render::SWindowRenderPresentation& presentation) override;
+     virtual eDecorationType            getDecorationType() override;
+     virtual void                       updateWindow(PHLWINDOW pWindow) override;
+     virtual void                       damageEntire() override;
+diff --git i/hypr/src/main.cpp w/hypr/src/main.cpp
+index e6f14e8..1bf266f 100644
+--- i/hypr/src/main.cpp
++++ w/hypr/src/main.cpp
+@@ -9,7 +9,8 @@
+ #include <hyprland/src/config/ConfigManager.hpp>
+ #include <hyprland/src/desktop/state/FocusState.hpp>
+ #include <hyprland/src/desktop/state/WindowState.hpp>
+-#include <hyprland/src/desktop/view/Window.hpp>
++#include <hyprland/src/desktop/view/window/Window.hpp>
++#include <hyprland/src/desktop/view/window/WindowPresentation.hpp>
+ #include <hyprland/src/event/EventBus.hpp>
+ #include <hyprland/src/helpers/memory/Memory.hpp>
+ #include <hyprland/src/render/Renderer.hpp>
+@@ -18,7 +19,7 @@ using namespace Hyprutils::Memory;
+ using namespace Desktop::View;
+ 
+ static CShinyBorder* shinyOn(PHLWINDOW window) {
+-    for (auto& d : window->m_windowDecorations) {
++    for (auto& d : window->presentation().decorations()) {
+         if (auto* shiny = dynamic_cast<CShinyBorder*>(d.get()))
+             return shiny;
+     }
+@@ -28,7 +29,7 @@ static CShinyBorder* shinyOn(PHLWINDOW window) {
+ static void attach(PHLWINDOW window) {
+     if (!validMapped(window) || shinyOn(window))
+         return;
+-    HyprlandAPI::addWindowDecoration(PHANDLE, window, makeUnique<CShinyBorder>(window));
++    HyprlandAPI::addWindowDecoration(PHANDLE, window, makeShared<CShinyBorder>(window));
+ }
+ 
+ APICALL EXPORT std::string PLUGIN_API_VERSION() {
+diff --git i/hypr/src/pass.cpp w/hypr/src/pass.cpp
+index e94d80f..2c6545c 100644
+--- i/hypr/src/pass.cpp
++++ w/hypr/src/pass.cpp
+@@ -160,9 +160,13 @@ static void hyprUnbindVao() {
+     glBindVertexArray(0);
+ }
+ 
++// 0.57: scissor needs the frame's render context. GL restore runs only
++// inside CShinyPassElement::draw, which sets this for its duration.
++static Render::CRenderContext* g_drawCtx = nullptr;
++
+ static void hyprClearScissor() {
+-    if (g_pHyprOpenGL)
+-        g_pHyprOpenGL->scissor(nullptr);
++    if (g_pHyprOpenGL && g_drawCtx)
++        g_pHyprOpenGL->scissor(*g_drawCtx, (const pixman_box32*)nullptr);
+ }
+ 
+ static void hyprRestoreBlend() {
+@@ -200,10 +204,10 @@ static void hyprRestoreProgram() {
+     });
+ }
+ 
+-CShinyPassElement::CShinyPassElement(const SData& data) : m_data(data), m_epoch(shinyPassEpoch()) {
++CShinyPassElement::CShinyPassElement(Render::CRenderContext& ctx, const SData& data) : m_data(data), m_epoch(shinyPassEpoch()) {
+     Render::CRenderPass* owner = nullptr;
+     if (g_pHyprRenderer)
+-        owner = &g_pHyprRenderer->currentPass();
++        owner = &g_pHyprRenderer->currentPass(ctx);
+     g_queuedShiny.push_back({this, owner});
+ }
+ 
+@@ -258,37 +262,43 @@ static std::vector<UP<IPassElement>> shinyFallbackIf(ShinyDrawResult result, con
+     return {};
+ }
+ 
+-bool CShinyPassElement::needsLiveBlur() {
++bool CShinyPassElement::needsLiveBlur(Render::CRenderContext& ctx) {
+     return false;
+ }
+ 
+-bool CShinyPassElement::needsPrecomputeBlur() {
++bool CShinyPassElement::needsPrecomputeBlur(Render::CRenderContext& ctx) {
+     return false;
+ }
+ 
+-bool CShinyPassElement::disableSimplification() {
++bool CShinyPassElement::disableSimplification(Render::CRenderContext& ctx) {
+     return true;
+ }
+ 
+-std::optional<CBox> CShinyPassElement::boundingBox() {
+-    if (!g_pHyprRenderer->m_renderData.pMonitor)
++std::optional<CBox> CShinyPassElement::boundingBox(Render::CRenderContext& ctx) {
++    const auto mon = ctx.m_data.pMonitor.lock();
++    if (!mon)
+         return std::nullopt;
+     CBox box = m_data.box.copy();
+     if (m_data.haloExpandPx > 0)
+         box.expand(m_data.haloExpandPx);
+-    return box.scale(1.F / g_pHyprRenderer->m_renderData.pMonitor->m_scale).round();
++    return box.scale(1.F / mon->m_scale).round();
+ }
+ 
+-CRegion CShinyPassElement::opaqueRegion() {
++CRegion CShinyPassElement::opaqueRegion(Render::CRenderContext& ctx) {
+     return {};
+ }
+ 
+-std::vector<UP<IPassElement>> CShinyPassElement::draw() {
++std::vector<UP<IPassElement>> CShinyPassElement::draw(Render::CRenderContext& ctx) {
++    g_drawCtx = &ctx;
++    struct SCtxGuard {
++        ~SCtxGuard() { g_drawCtx = nullptr; }
++    } ctxGuard;
++
+     if (shinyBeginPassDraw(m_epoch) != SHINY_DRAW_CONTINUE)
+         return {};
+ 
+-    auto&      rd = g_pHyprRenderer->m_renderData;
+-    const auto mon = rd.pMonitor;
++    auto&      rd = ctx.m_data;
++    const auto mon = rd.pMonitor.lock();
+     if (!mon || m_data.box.w <= 0 || m_data.box.h <= 0)
+         return {};
+ 
+@@ -299,7 +309,7 @@ std::vector<UP<IPassElement>> CShinyPassElement::draw() {
+     if (m_data.haloExpandPx > 0)
+         drawBox.expand(m_data.haloExpandPx);
+ 
+-    const auto proj = g_pHyprRenderer->projectBoxToTarget(drawBox);
++    const auto proj = g_pHyprRenderer->projectBoxToTarget(ctx, drawBox);
+ 
+     const auto inv = Math::wlTransformToHyprutils(Math::invertTransform(mon->m_transform));
+ 
+@@ -383,18 +393,18 @@ std::vector<UP<IPassElement>> CShinyPassElement::draw() {
+     if (rd.clipBox.width != 0 && rd.clipBox.height != 0) {
+         CRegion clip{rd.clipBox.x, rd.clipBox.y, rd.clipBox.width, rd.clipBox.height};
+         clip.intersect(rd.damage);
+-        clip.forEachRect([](const auto& RECT) {
+-            g_pHyprOpenGL->scissor(&RECT, g_pHyprRenderer->m_renderData.transformDamage);
++        clip.forEachRect([&ctx, &rd](const auto& RECT) {
++            g_pHyprOpenGL->scissor(ctx, &RECT, rd.transformDamage);
+             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+         });
+     } else {
+-        dmg->forEachRect([](const auto& RECT) {
+-            g_pHyprOpenGL->scissor(&RECT, g_pHyprRenderer->m_renderData.transformDamage);
++        dmg->forEachRect([&ctx, &rd](const auto& RECT) {
++            g_pHyprOpenGL->scissor(ctx, &RECT, rd.transformDamage);
+             glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+         });
+     }
+ 
+     glBindVertexArray(0);
+-    g_pHyprOpenGL->scissor(nullptr);
++    g_pHyprOpenGL->scissor(ctx, (const pixman_box32*)nullptr);
+     return {};
+ }
+diff --git i/hypr/src/pass.hpp w/hypr/src/pass.hpp
+index cfa6690..3911730 100644
+--- i/hypr/src/pass.hpp
++++ w/hypr/src/pass.hpp
+@@ -39,15 +39,15 @@ class CShinyPassElement : public IPassElement {
+         PHLWINDOWREF    window;             // CBorderPassElement fallback
+     };
+ 
+-    CShinyPassElement(const SData& data);
++    CShinyPassElement(Render::CRenderContext& ctx, const SData& data);
+     virtual ~CShinyPassElement();
+ 
+-    virtual std::vector<UP<IPassElement>> draw() override;
+-    virtual bool                          needsLiveBlur() override;
+-    virtual bool                          needsPrecomputeBlur() override;
+-    virtual std::optional<CBox>           boundingBox() override;
+-    virtual CRegion                       opaqueRegion() override;
+-    virtual bool                          disableSimplification() override;
++    virtual std::vector<UP<IPassElement>> draw(Render::CRenderContext& ctx) override;
++    virtual bool                          needsLiveBlur(Render::CRenderContext& ctx) override;
++    virtual bool                          needsPrecomputeBlur(Render::CRenderContext& ctx) override;
++    virtual std::optional<CBox>           boundingBox(Render::CRenderContext& ctx) override;
++    virtual CRegion                       opaqueRegion(Render::CRenderContext& ctx) override;
++    virtual bool                          disableSimplification(Render::CRenderContext& ctx) override;
+ 
+     virtual const char*                   passName() override {
+         return "CShinyPassElement";
