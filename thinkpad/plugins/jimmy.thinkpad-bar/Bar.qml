@@ -2621,9 +2621,9 @@ Item {
     height: root.barSize + root.pillDepth
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     radius: height / 2
-    // Under the 0.3 ignore_alpha of the glassy layer rule (bar-glassy.lua),
+    // Under the bar layer's ignore_alpha (0.55, ~/.config/hypr/hyprland.lua),
     // so Hyprland does not blur behind it: the desktop shows through clear.
-    readonly property real fillAlpha: 0.28
+    readonly property real fillAlpha: 0.5
     color: root.transparent ? "transparent" : Qt.rgba(root.background.r, root.background.g, root.background.b, Math.min(root.background.a, fillAlpha))
     border.width: 1
     border.color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.08)
