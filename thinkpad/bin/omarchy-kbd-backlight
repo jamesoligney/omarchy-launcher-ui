@@ -1,0 +1,21 @@
+#!/bin/bash
+# omarchy-kbd-backlight (ThinkPad): build start/end, same commands as the Mac.
+# The Mac version also runs an ambient-light daemon; the ThinkPad has no light
+# sensor, so this only wraps the stock off/restore (which saves the level).
+#   hold     build start: save the level, set 0; auto-restores after 4 h
+#   release  build end: restore the saved level
+#   status   print the current level
+expiry=omarchy-kbd-hold-expiry
+case $1 in
+  hold)
+    omarchy-brightness-keyboard --no-osd off
+    systemctl --user stop "$expiry.timer" 2>/dev/null
+    systemd-run --user --quiet --unit="$expiry" --on-active=4h omarchy-brightness-keyboard --no-osd restore ;;
+  release)
+    systemctl --user stop "$expiry.timer" 2>/dev/null
+    omarchy-brightness-keyboard --no-osd restore ;;
+  status)
+    d=$(basename /sys/class/leds/*kbd_backlight*)
+    echo "{\"device\":\"$d\",\"level\":$(brightnessctl -d "$d" get),\"max\":$(brightnessctl -d "$d" max)}" ;;
+  *) echo "usage: ${0##*/} hold|release|status" >&2; exit 1 ;;
+esac
