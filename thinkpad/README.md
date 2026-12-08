@@ -41,3 +41,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: hyprfocus built from hyprland-plugins @ 2e03a09 (pin for Hyprland 0.57.2) into ~/.local/lib/hypr/hyprfocus.so; hypr/hyprfocus.lua: keyboard focus shrink 0.95, easeInOutBack in 1.5 / out 3. No hyprfocus config existed on the Mac branch.
 - 2026-12-07: hyprfocus feel: shrink 0.97, plain ease in (100ms), Lively spring out (304.617/26.18, speed 3.6) instead of easeInOutBack.
 - 2026-12-07: hyprfocus removed: .so deleted, hyprfocus.lua now only disables it until the next login (delete it and its require line after a restart).
+- 2026-12-07: Klack prep: ~/.config/klack/cherry-mx-red = Mechvibes "CherryMX Red - PBT" (hainguyents13/mechvibes @ 48908ce) cut into per-key WAVs (key press sounds only); systemd drop-in sets KLACK_SOUNDPACK. Package install + input group pending (needs sudo).
