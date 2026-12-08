@@ -2174,10 +2174,8 @@ Item {
       width: root.vertical ? barWindow.thickness : parent.width
       height: root.vertical ? parent.height : barWindow.thickness
 
-      Rectangle {
-        anchors.fill: parent
-        color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
-      }
+      // jimmy.thinkpad-bar: no strip fill; the bar's fill is drawn per
+      // section, as SectionPill.
 
       // Fills a clear or glassy bar with the theme background while the Quake
       // console is down, along the same blend as the text (consoleBlend), so
@@ -2295,7 +2293,7 @@ Item {
           window: barWindow
           pool: horizontalPool
           anchors.left: parent.left
-          anchors.leftMargin: Style.space(8)
+          anchors.leftMargin: 18 + 6 // pill padX + edge gap
           anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -2304,7 +2302,7 @@ Item {
           pool: horizontalPool
           id: rightModules
           anchors.right: parent.right
-          anchors.rightMargin: Style.space(8)
+          anchors.rightMargin: 18 + 6 // pill padX + edge gap
           anchors.verticalCenter: parent.verticalCenter
         }
 
@@ -2610,19 +2608,18 @@ Item {
     }
   }
 
-  // jimmy.thinkpad-bar: a section's floating pill, theme-tinted from the bar
-  // text, barSize tall and centered in the taller bar. Given a target it
+  // jimmy.thinkpad-bar: a section's floating pill, filled as the bar was, barSize tall and centered in the taller bar. Given a target it
   // wraps it; otherwise x and width are set by the user.
   component SectionPill: Rectangle {
     property Item target: null
-    readonly property int padX: 6
+    readonly property int padX: 18
     visible: !!target && target.width > 0
     x: target ? target.x - padX : 0
     width: target ? target.width + 2 * padX : 0
     height: root.barSize
     anchors.verticalCenter: parent ? parent.verticalCenter : undefined
     radius: height / 2
-    color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.07)
+    color: root.transparent ? "transparent" : (root.glassy ? root.glassBackground : root.background)
     border.width: 1
     border.color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.08)
   }
