@@ -93,14 +93,14 @@
         },
         {
           "id": "jimmy.weather"
-        },
-        {
-          "id": "io.github.denonmaryland.tricky-tiles"
         }
       ],
       "tray": [
         {
           "id": "superwhisper.panel"
+        },
+        {
+          "id": "io.github.denonmaryland.tricky-tiles"
         }
       ]
     },
