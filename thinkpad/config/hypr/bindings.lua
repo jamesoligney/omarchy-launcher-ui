@@ -45,12 +45,32 @@ end)
 
 -- Emoji and clipboard pickers are Vicinae's, on Alt+E / Alt+V (2026-12-07).
 -- The stock Super+Ctrl+E / Super+Ctrl+V (Omarchy pickers) are dropped.
--- Right Alt alone is push-to-talk and Alt+Space toggles dictation; neither
--- is touched here.
 hl.unbind("SUPER + CTRL + E")
 hl.unbind("SUPER + CTRL + V")
 o.bind("ALT + E", "Emojis and symbols (Vicinae)", "vicinae cmd launch core:search-emojis")
 o.bind("ALT + V", "Clipboard history (Vicinae)", "vicinae cmd launch clipboard:history")
+
+-- Dictation on Alt+Space only (2026-12-08); Right Alt is freed.
+-- Tap Alt+Space to start, tap again to send. Or hold it past 0.4 s and
+-- let go to send. The logic lives in ~/.local/bin/dictation-alt-space.
+-- The release fires on Space, as in Omarchy's own hold binds (a release bind
+-- on Alt_L alone never fired). It runs only after our own press (the Lua
+-- flag), so ordinary typing never spawns anything.
+hl.unbind("ALT + SPACE")
+hl.unbind("ALT + Alt_R")
+local dictation_held = false
+local dictation_cmd = os.getenv("HOME") .. "/.local/bin/dictation-alt-space "
+o.bind("ALT + SPACE", "Dictation (tap to toggle, hold to talk)", function()
+  dictation_held = true
+  hl.exec_cmd(dictation_cmd .. "press")
+end)
+local function dictation_release()
+  if dictation_held then
+    dictation_held = false
+    hl.exec_cmd(dictation_cmd .. "release")
+  end
+end
+o.bind("ALT + SPACE", "Dictation: let go to send", dictation_release, { release = true, transparent = true, ignore_mods = true, non_consuming = true })
 
 -- Super+O pop-out (float & pin): stock pops at 1300x900, taller than this
 -- screen (1536x864 logical), so the centred window ran up under the bar.

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Alt+Space dictation, tap or hold (bound in ~/.config/hypr/bindings.lua).
+# press:   recording -> stop (tap to send); otherwise start and mark the time.
+# release: (Space let go) held past the threshold -> stop (push-to-talk);
+#          a quick tap leaves it recording until the next press.
+mark="${XDG_RUNTIME_DIR:-/tmp}/dictation-alt-space"
+threshold_ms=400
+now() { date +%s%3N; }
+
+case $1 in
+  press)
+    if superwhisper status | grep -q '"phase":"recording"'; then
+      rm -f "$mark"
+      omarchy-dictation stop
+    else
+      now > "$mark"
+      omarchy-dictation start
+    fi ;;
+  release)
+    [[ -f $mark ]] || exit 0
+    start=$(<"$mark"); rm -f "$mark"
+    (( $(now) - start >= threshold_ms )) && omarchy-dictation stop ;;
+  *) echo "usage: ${0##*/} press|release" >&2; exit 1 ;;
+esac
