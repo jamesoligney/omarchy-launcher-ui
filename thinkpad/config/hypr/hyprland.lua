@@ -43,6 +43,3 @@ do local d = debug.getinfo(1, "S").source:match("^@(.*/)") or os.getenv("HOME") 
 
 -- hyprfocus: focus shrink-and-bounce (see hypr/hyprfocus.lua)
 pcall(require, "hypr.hyprfocus")
-
--- Hyprimate (Omarchy plugin hyprimate): window and workspace animations.
-pcall(dofile, os.getenv("HOME") .. "/.config/omarchy/plugins/hyprimate/hypr/init.lua")

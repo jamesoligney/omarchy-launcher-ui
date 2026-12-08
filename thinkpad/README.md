@@ -51,3 +51,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: Border FX back to shiny, calmer: shimmerDeg 90, shimmerHz 0.35.
 - 2026-12-07: Hyprimate (Ralfs3glitis/omarchy-hyprimate) installed; hyprimate @ 6077aa9 built for Hyprland 0.57.2 into ~/.local/share/hyprimate (needed nlohmann-json); loaded from hyprland.lua; window style cloth (liquid too subtle, smoke too heavy in the scrolling layout). Workspace transitions left off (Tricky Tiles keeps the workspace slide).
 - 2026-12-07: Hyprimate icon moved into the tray. Note: the shell auto-reload after a shell.json layout change sometimes drops bar widgets; omarchy restart shell fixes it.
+- 2026-12-07: Hyprimate removed (plugin, build, settings, load line, bar/service entries); back on the pill bar.
