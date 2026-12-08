@@ -33,3 +33,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: pills 6px deeper (26 → 32, pillDepth); bar 32 → 38px.
 - 2026-12-07: pill fill 28% theme background (fillAlpha), under the glassy blur threshold (ignore_alpha 0.3), so pills are see-through, not frosted.
 - 2026-12-07: pill fill 50%; hyprland.lua layer rule raises omarchy-bar ignore_alpha to 0.55 so the 50% pills stay unblurred.
+- 2026-12-07: Afterburn border and glow off (looknfeel.lua: border_size 0, no_shadow window rule). wmfeht.border-fx enabled but its window ring fails to build on Hyprland 0.57.2 (desktop/Workspace.hpp gone); panels/toasts effect only.

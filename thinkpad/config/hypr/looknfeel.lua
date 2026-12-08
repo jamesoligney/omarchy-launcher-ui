@@ -72,3 +72,9 @@ end)
 if hl.plugin and hl.plugin.hyprbars then
   hl.window_rule({ match = { float = true }, ["hyprbars:no_bar"] = true })
 end
+
+-- ThinkPad: Afterburn's border and glow off; wmfeht.border-fx draws the ring.
+-- The glow is a window rule, not decoration.shadow, because afterburn-watch
+-- turns the shadow back on with hyprctl eval at every heat-level change.
+hl.config({ general = { border_size = 0 } })
+o.window(".*", { no_shadow = true })
