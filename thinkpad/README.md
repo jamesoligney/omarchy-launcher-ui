@@ -40,3 +40,4 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-07: Tricky Tiles icon moved from the far right of the right pill into the tray (its settings panel opens from that icon, not the Style menu).
 - 2026-12-07: hyprfocus built from hyprland-plugins @ 2e03a09 (pin for Hyprland 0.57.2) into ~/.local/lib/hypr/hyprfocus.so; hypr/hyprfocus.lua: keyboard focus shrink 0.95, easeInOutBack in 1.5 / out 3. No hyprfocus config existed on the Mac branch.
 - 2026-12-07: hyprfocus feel: shrink 0.97, plain ease in (100ms), Lively spring out (304.617/26.18, speed 3.6) instead of easeInOutBack.
+- 2026-12-07: hyprfocus removed: .so deleted, hyprfocus.lua now only disables it until the next login (delete it and its require line after a restart).
