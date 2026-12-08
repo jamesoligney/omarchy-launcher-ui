@@ -98,6 +98,9 @@
       "tray": [
         {
           "id": "superwhisper.panel"
+        },
+        {
+          "id": "io.github.cwilliams5.tracery"
         }
       ]
     },
@@ -119,6 +122,19 @@
     "lock": 300,
     "screensaver": 150
   },
-  "plugins": [],
-  "version": 1
+  "plugins": [
+    {
+      "id": "afterburn.lock"
+    },
+    {
+      "id": "wmfeht.border-fx"
+    }
+  ],
+  "version": 1,
+  "disabledPlugins": [
+    "omarchy.lock"
+  ],
+  "cloneSourceRestores": [
+    "afterburn.lock"
+  ]
 }
