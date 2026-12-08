@@ -97,24 +97,21 @@ end)
 o.bind("ALT + L", "Cycle workspace layout", os.getenv("HOME") .. "/.local/bin/layout-cycle")
 
 -- close-window-or-tab: begin
--- Alt+W (2026-12-08): a browser gets Ctrl+W (closes the tab; the last tab
--- closes the window), any other window is closed. Ctrl+W goes through
--- hl.dsp.send_key_state, not wtype: wtype merges with the held Alt.
--- Super+W stays as stock.
+-- Alt+W (2026-12-08): close-tab only. A browser gets Ctrl+W; any other
+-- window: nothing. Ctrl+W goes through hl.dsp.send_key_state, not wtype:
+-- wtype merges with the held Alt. Super+W / Super+Q stay the window closers.
 local tab_close_browsers = {
   chromium = true, ["google-chrome"] = true, chrome = true, ["brave-browser"] = true,
   ["microsoft-edge"] = true, ["vivaldi-stable"] = true, helium = true,
   firefox = true, zen = true, librewolf = true, ["one.ablaze.floorp"] = true,
 }
-o.bind("ALT + W", "Close window or browser tab", function()
+o.bind("ALT + W", "Close browser tab", function()
   local window = hl.get_active_window()
   if tab_close_browsers[((window and window.class) or ""):lower()] then
     hl.dispatch(hl.dsp.send_key_state({ mods = "CTRL", key = "W", state = "down" }))
     hl.timer(function()
       hl.dispatch(hl.dsp.send_key_state({ mods = "CTRL", key = "W", state = "up" }))
     end, { timeout = 50, type = "oneshot" })
-  else
-    hl.dispatch(hl.dsp.window.close())
   end
 end)
 -- close-window-or-tab: end
