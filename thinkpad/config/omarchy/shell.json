@@ -12,6 +12,7 @@
       "centerEnd": [],
       "left": [
         {
+          "id": "digitalpals.model-usage",
           "barDisplayMode": "Percentages",
           "barProviders": [
             "claude",
@@ -32,14 +33,13 @@
             "claude"
           ],
           "hideAccountEmails": true,
-          "id": "digitalpals.model-usage",
           "keeperPasswordFile": "",
           "keeperUrl": "",
           "liveAccountActivity": true,
           "proxyKeyFile": "",
           "proxyUrl": "http://127.0.0.1:8317",
           "refreshIntervalSec": 300,
-          "squareUsageCards": true,
+          "squareUsageCards": false,
           "usageSource": "direct",
           "warningThreshold": 25
         },
