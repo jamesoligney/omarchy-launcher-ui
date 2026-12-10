@@ -63,3 +63,5 @@ No Omarchy titlebar on floating windows (2026-12-07, `looknfeel.lua`): a `hyprba
 - 2026-12-10: all bar text 14px SF Compact Display Medium (clock, battery, workspaces, weather, model usage %), replacing the earlier 20px Thin / 18px / 12px sizes; bar icons 14px via `config/omarchy/shell.toml` (live `~/.config/omarchy/shell.toml`); weather icon and temperature centred on their ink. Model Usage edit is `patches/model-usage-bar-14px.patch` (reapply if a plugin update drops it).
 - 2026-12-10: bar ink 65% (`barForeground` in `jimmy.thinkpad-bar`; workspaces uses its own 65%). Live or active is 100%: active workspace, indicators, bell (accent with notifications), mic and usage warnings, battery while charging.
 - 2026-12-10: Vicinae hidden from the tray (`"hidden": ["vicinae"]` on `jimmy.tray` in `shell.json`; binds and Vicinae itself untouched). Tray overlay always two rows (8 tiles = 4 + 4); an odd count centres the bottom row.
+
+**Snapshots from this branch go under `thinkpad/` only.** Top-level `config/` and `plugins/` are the Mac snapshot. Before committing, `git diff --cached --name-only` must list only `thinkpad/` paths.
