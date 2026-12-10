@@ -1,0 +1,16 @@
+#!/bin/bash
+# SwayNC receive script: a notification identical to an earlier one (app,
+# summary, body) closes the earlier one, so repeats never stack.
+dir=${XDG_RUNTIME_DIR:?}/swaync-dedupe
+mkdir -p "$dir"
+key=$(printf '%s\0' "$SWAYNC_APP_NAME" "$SWAYNC_SUMMARY" "$SWAYNC_BODY" | sha1sum | cut -c1-40)
+exec 9>"$dir/.lock"
+flock 9
+last=$(cat "$dir/$key" 2>/dev/null || echo 0)
+# Scripts can finish out of order: the highest id is the one that stays.
+if ((SWAYNC_ID > last)); then old=$last; echo "$SWAYNC_ID" >"$dir/$key"; else old=$SWAYNC_ID; fi
+((old == 0)) || busctl --user call org.freedesktop.Notifications /org/freedesktop/Notifications \
+  org.freedesktop.Notifications CloseNotification u "$old" >/dev/null
+# Omarchy buttons (SwayNC runs one receive script, so they start from here).
+# Detached: the helper waits as long as the notification lives.
+[[ -z ${SWAYNC_HINT_OMARCHY_ACTIONS:-} ]] || setsid -f "$HOME/.local/bin/swaync-omarchy-click" buttons 9>&- >/dev/null 2>&1

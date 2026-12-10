@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "jimmy.swaync",
+  "name": "SwayNC bell",
+  "version": "1.0.0",
+  "author": "jimmy",
+  "description": "SwayNC indicator: click for the notification centre, right-click for Do Not Disturb",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "SwayNC bell", "description": "Notification centre and Do Not Disturb", "category": "Status", "allowMultiple": false }
+}

@@ -115,3 +115,12 @@ o.bind("ALT + W", "Close browser tab", function()
   end
 end)
 -- close-window-or-tab: end
+
+-- Notifications are SwayNC (2026-12-10); the stock shell-daemon binds are replaced.
+for _, k in ipairs({ "SUPER", "SUPER + SHIFT", "SUPER + CTRL", "SUPER + ALT", "SUPER + SHIFT + ALT", "SUPER + CTRL + ALT" }) do
+  hl.unbind(k .. " + comma")
+end
+o.bind("SUPER + N", "Notification centre", "swaync-client -t -sw")
+o.bind("SUPER + comma", "Dismiss last notification", "swaync-client --close-latest -sw")
+o.bind("SUPER + SHIFT + comma", "Dismiss all notifications", "swaync-client -C -sw")
+o.bind("SUPER + CTRL + ALT + comma", "Toggle silencing notifications", "swaync-client -d -sw")

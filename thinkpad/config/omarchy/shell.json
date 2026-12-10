@@ -68,7 +68,19 @@
           "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.indicators"
+          "id": "omarchy.indicators",
+          "items": [
+            "PasswordlessSudo",
+            "PasswordlessLogin",
+            "ScreenRecording",
+            "RemoteSession",
+            "Reminder",
+            "NightLight",
+            "StayAwake"
+          ]
+        },
+        {
+          "id": "jimmy.swaync"
         },
         {
           "id": "omarchy.system-update"
@@ -110,7 +122,8 @@
     "afterburn.lock"
   ],
   "disabledPlugins": [
-    "omarchy.lock"
+    "omarchy.lock",
+    "omarchy.notifications"
   ],
   "dock": {
     "pinned": [
@@ -142,12 +155,12 @@
       "shimmerScaleMax": 1.45,
       "effect": "shiny",
       "gradient": [
-        "rgba(f59145ee)",
-        "rgba(f5914500)"
+        "rgba(45e6f5ee)",
+        "rgba(45e6f500)"
       ],
-      "colA": "rgba(f59145ee)",
-      "colB": "rgba(f5914500)",
-      "baseColor": "rgba(3d2614dd)"
+      "colA": "rgba(45e6f5ee)",
+      "colB": "rgba(45e6f500)",
+      "baseColor": "rgba(14393ddd)"
     }
   ],
   "version": 1

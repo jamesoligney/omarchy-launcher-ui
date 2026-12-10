@@ -1,0 +1,57 @@
+#!/usr/bin/python3 -I
+# Omarchy's private notification hints for SwayNC, with the stock daemon's
+# checks; commands never go through a shell.
+#   (no argument)  card click: run omarchy-exec-argv
+#   buttons        omarchy-actions: re-issue the toast in place with real
+#                  buttons, wait for the choice, run it
+import ast, json, os, subprocess, sys
+
+env = os.environ.get
+
+
+def hint(name):
+    # SwayNC hands a string hint over as a quoted GVariant literal.
+    try:
+        return json.loads(ast.literal_eval(env("SWAYNC_HINT_" + name, "")))
+    except (ValueError, SyntaxError):
+        return None
+
+
+def valid(argv):
+    return (isinstance(argv, list) and 0 < len(argv) <= 32
+            and all(isinstance(a, str) and len(a) <= 4096 and "\0" not in a for a in argv)
+            and bool(argv[0]) and not argv[0].startswith("-"))
+
+
+def run(argv):
+    # Its own unit, so what it starts outlives a SwayNC restart.
+    subprocess.run(["systemd-run", "--user", "--collect", "--quiet",
+                    "--expand-environment=no", "--", *argv])
+
+
+if sys.argv[1:] != ["buttons"]:
+    argv = hint("OMARCHY_EXEC_ARGV")
+    if valid(argv):
+        run(argv)
+    sys.exit()
+
+actions = hint("OMARCHY_ACTIONS")
+if not (isinstance(actions, list) and 0 < len(actions) <= 3 and all(
+        isinstance(a, dict) and str(a.get("label", "")).strip() and valid(a.get("argv"))
+        for a in actions)):
+    sys.exit()
+urgency = env("SWAYNC_URGENCY", "").lower()
+cmd = ["notify-send", "-r", env("SWAYNC_ID"), "-a", env("SWAYNC_APP_NAME", ""),
+       "-u", urgency if urgency in ("low", "normal", "critical") else "normal",
+       # Keeps the re-issued toast from running these scripts again.
+       "-h", "boolean:SWAYNC_NO_SCRIPT:true",
+       "-A", "default=Open"]  # card click: the first action, as in stock
+for i, a in enumerate(actions):
+    cmd += ["-A", f"{i}={a['label'][:256]}"]
+if env("SWAYNC_HINT_OMARCHY_STICKY"):
+    cmd += ["-t", "0"]
+cmd += ["--", env("SWAYNC_SUMMARY", ""), env("SWAYNC_BODY", "")]
+choice = subprocess.run(cmd, capture_output=True, text=True).stdout.strip()
+chosen = {"default": 0, **{str(i): i for i in range(len(actions))}}.get(choice)
+if chosen is not None:
+    run(actions[chosen]["argv"])

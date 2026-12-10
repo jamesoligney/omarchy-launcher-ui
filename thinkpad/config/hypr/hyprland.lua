@@ -43,3 +43,6 @@ do local d = debug.getinfo(1, "S").source:match("^@(.*/)") or os.getenv("HOME") 
 
 -- hyprfocus: focus shrink-and-bounce (see hypr/hyprfocus.lua)
 pcall(require, "hypr.hyprfocus")
+
+-- SwayNC glass: blur behind toasts and the notification centre only where painted.
+hl.layer_rule({ match = { namespace = "^swaync-(notification-window|control-center)$" }, blur = true, ignore_alpha = 0.3 })

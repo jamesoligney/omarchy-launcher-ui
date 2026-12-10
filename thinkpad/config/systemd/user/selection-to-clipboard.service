@@ -1,0 +1,10 @@
+[Unit]
+Description=Copy primary selection to clipboard
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/wl-paste --primary --watch /home/jimmy/.local/bin/selection-copy-notify.sh
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
