@@ -14,7 +14,7 @@ PanelWindow {
   property int current: 0
   property string pending: ""
   property bool updateAvailable: false
-  readonly property int columns: 5
+  readonly property int columns: Math.max(1, Math.ceil(tiles.length / 2))  // always two rows
   readonly property color ink: Color.foreground
 
   // Widgets with something to open. Others (keyboard layout) get no tile.
@@ -119,6 +119,8 @@ PanelWindow {
           required property int index
           width: 150
           height: 130
+          // An odd count leaves the bottom row one short: shift it half a tile to centre it.
+          transform: Translate { x: root.tiles.length % 2 && tile.index >= root.columns ? (tile.width + grid.spacing) / 2 : 0 }
           radius: 12
           color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, root.current === index ? 0.14 : 0.05)
           border.width: root.current === index ? 1 : 0

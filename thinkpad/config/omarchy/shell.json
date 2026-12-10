@@ -79,7 +79,10 @@
           "id": "jimmy.swaync"
         },
         {
-          "id": "jimmy.tray"
+          "id": "jimmy.tray",
+          "hidden": [
+            "vicinae"
+          ]
         }
       ],
       "right": [
