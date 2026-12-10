@@ -10,6 +10,8 @@ BarWidget {
   property bool dnd: false
   property int count: 0
 
+  // A live indicator: on the bar only with something to show.
+  visible: dnd || count > 0
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 

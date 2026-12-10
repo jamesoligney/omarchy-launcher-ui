@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "jimmy.mic",
+  "name": "Mic when live",
+  "version": "1.0.0",
+  "author": "jimmy",
+  "description": "The stock microphone widget, on the bar only while an app is using the mic",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Mic when live", "description": "Microphone in use", "category": "Status", "allowMultiple": false }
+}

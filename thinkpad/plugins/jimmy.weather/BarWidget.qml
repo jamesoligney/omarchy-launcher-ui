@@ -64,8 +64,8 @@ BarWidget {
     }
   }
 
-  // jimmy.weather: the icon drawn at the right side's 20px text size (the
-  // stock icon button fixes it at 12px), no side margin; panel unchanged.
+  // jimmy.weather: icon and temperature at the bar's 20px text size, in the
+  // clock's thin face and ink; panel unchanged.
   WidgetButton {
     id: button
     anchors.fill: parent
@@ -74,15 +74,30 @@ BarWidget {
     labelVisible: false
     hasVisualContent: icon.text !== ""
     horizontalMargin: 0
-    fixedWidth: icon.implicitWidth
-    Text {
-      id: icon
+    fixedWidth: content.implicitWidth
+    Row {
+      id: content
       anchors.centerIn: parent
-      text: panelLoader.item ? panelLoader.item.label : ""
-      color: button.foreground
-      font.family: Style.font.family
-      font.pixelSize: 20
-      renderType: Text.NativeRendering
+      spacing: 10
+      Text {
+        id: icon
+        anchors.verticalCenter: parent.verticalCenter
+        text: panelLoader.item ? panelLoader.item.label : ""
+        color: button.foreground
+        font.family: Style.font.family
+        font.pixelSize: 20
+        renderType: Text.NativeRendering
+      }
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: text !== ""
+        text: panelLoader.item && panelLoader.item.reportTempNum !== "" ? panelLoader.item.reportTempNum + panelLoader.item.tempUnit : ""
+        color: button.foreground
+        opacity: 0.65
+        font.family: "SF Compact Display Thin"
+        font.pixelSize: 20
+        renderType: Text.NativeRendering
+      }
     }
     // Tooltip suppressed because the panel is the detail view.
     tooltipText: ""

@@ -8,11 +8,29 @@
           "id": "jimmy.workspaces"
         }
       ],
-      "centerBegin": [],
-      "centerEnd": [],
+      "centerBegin": [
+        {
+          "dateFormat": "ddd d MMM",
+          "id": "jimmy.clock",
+          "timeFormat": "h:mm AP"
+        },
+        {
+          "id": "omarchy.spacer",
+          "size": 34
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "omarchy.spacer",
+          "size": 32
+        },
+        {
+          "id": "jimmy.power"
+        }
+      ],
       "left": [
         {
-          "id": "digitalpals.model-usage",
+          "id": "jimmy.agents",
           "barDisplayMode": "Percentages",
           "barProviders": [
             "claude",
@@ -44,13 +62,34 @@
           "warningThreshold": 25
         },
         {
-          "id": "omarchy.tray"
+          "id": "jimmy.mic"
         },
+        {
+          "id": "omarchy.indicators",
+          "items": [
+            "PasswordlessSudo",
+            "PasswordlessLogin",
+            "ScreenRecording",
+            "RemoteSession",
+            "Reminder",
+            "StayAwake"
+          ]
+        },
+        {
+          "id": "jimmy.swaync"
+        },
+        {
+          "id": "jimmy.tray"
+        }
+      ],
+      "right": [
+        {
+          "id": "jimmy.weather"
+        }
+      ],
+      "tray": [
         {
           "id": "omarchy.keyboard-layout"
-        },
-        {
-          "id": "omarchy.agents"
         },
         {
           "id": "omarchy.bluetooth"
@@ -68,51 +107,16 @@
           "id": "omarchy.monitor"
         },
         {
-          "id": "omarchy.indicators",
-          "items": [
-            "PasswordlessSudo",
-            "PasswordlessLogin",
-            "ScreenRecording",
-            "RemoteSession",
-            "Reminder",
-            "NightLight",
-            "StayAwake"
-          ]
-        },
-        {
-          "id": "jimmy.swaync"
-        },
-        {
           "id": "omarchy.system-update"
-        }
-      ],
-      "right": [
-        {
-          "dateFormat": "ddd d MMM",
-          "id": "jimmy.clock",
-          "timeFormat": "h:mm AP"
         },
-        {
-          "id": "omarchy.spacer",
-          "size": 34
-        },
-        {
-          "id": "jimmy.power"
-        },
-        {
-          "id": "omarchy.spacer",
-          "size": 32
-        },
-        {
-          "id": "jimmy.weather"
-        }
-      ],
-      "tray": [
         {
           "id": "superwhisper.panel"
         },
         {
           "id": "io.github.denonmaryland.tricky-tiles"
+        },
+        {
+          "id": "io.github.cwilliams5.locus"
         }
       ]
     },

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "jimmy.agents",
+  "name": "My Agents",
+  "version": "1.0.0",
+  "author": "jimmy",
+  "description": "Model Usage's bar percentages; click opens Omarchy's agents panel, right-click Model Usage's",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "My Agents", "description": "One agents icon", "category": "AI", "allowMultiple": false },
+  "omarchy": { "clonedFrom": "omarchy.agents" }
+}

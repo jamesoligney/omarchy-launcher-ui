@@ -1831,6 +1831,9 @@ Item {
       if (name === "fullscreen" || name === "activewindowv2" || name === "moveworkspacev2") {
         Hyprland.refreshToplevels()
         Hyprland.refreshWorkspaces()
+      } else if (name === "submap") {
+        root.leaderActive = String(event.data) === "leader"
+        if (root.leaderActive) leaderBinds.running = true
       } else if (name === "activespecial") {
         var data = String(event.data || "")
         var comma = data.lastIndexOf(",")
@@ -1839,6 +1842,87 @@ Item {
       }
     }
   }
+
+  // jimmy.thinkpad-bar: leader hints, read from the live binds each time so
+  // they never drift from bindings.lua.
+  property bool leaderActive: false
+  property var leaderHints: []
+  Process {
+    id: leaderBinds
+    command: ["hyprctl", "binds", "-j"]
+    stdout: StdioCollector {
+      onStreamFinished: root.leaderHints = JSON.parse(text).filter(b => b.submap === "leader" && b.description)
+    }
+  }
+  PanelWindow {
+    visible: root.leaderActive
+    screen: Quickshell.screens.find(s => s.name === root.focusedScreenName()) || null
+    exclusionMode: ExclusionMode.Ignore
+    implicitWidth: hintGrid.implicitWidth + 80
+    implicitHeight: hintGrid.implicitHeight + 80
+    color: "transparent"
+    WlrLayershell.namespace: "omarchy-leader-hints"
+    WlrLayershell.layer: WlrLayer.Overlay
+    Rectangle {
+      anchors.fill: parent
+      radius: 16
+      color: Qt.rgba(root.background.r, root.background.g, root.background.b, 0.94)
+      border.width: 1
+      border.color: Commons.Color.accent
+      Grid {
+        id: hintGrid
+        anchors.centerIn: parent
+        columns: 2
+        columnSpacing: 56
+        rowSpacing: 22
+        Repeater {
+          model: root.leaderHints
+          Row {
+            required property var modelData
+            readonly property bool esc: modelData.key === "Escape"
+            spacing: 18
+            Rectangle {
+              width: 56
+              height: 56
+              radius: 12
+              color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.08)
+              Text {
+                anchors.centerIn: parent
+                text: parent.parent.esc ? "Esc" : parent.parent.modelData.key
+                color: Commons.Color.accent
+                font.family: root.fontFamily
+                font.pixelSize: parent.parent.esc ? 20 : 30
+              }
+            }
+            Text {
+              width: 220
+              anchors.verticalCenter: parent.verticalCenter
+              text: parent.esc ? "Leave" : parent.modelData.description
+              color: root.themeForeground
+              font.family: root.fontFamily
+              font.pixelSize: 26
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // jimmy.thinkpad-bar: an in-session fingerprint prompt (sudo, polkit) lights
+  // the center island. open-fprintd logs each verify; do_release also covers
+  // a prompt that was cancelled.
+  property bool fingerprintWaiting: false
+  Process {
+    running: true
+    command: ["journalctl", "-u", "open-fprintd", "-f", "-n", "0", "-o", "cat"]
+    stdout: SplitParser {
+      onRead: line => {
+        if (line.endsWith(":VerifyStart")) { root.fingerprintWaiting = true; fingerprintExpiry.restart() }
+        else if (line.endsWith(":do_release") || line.endsWith(":VerifyStop")) root.fingerprintWaiting = false
+      }
+    }
+  }
+  Timer { id: fingerprintExpiry; interval: 40000; onTriggered: root.fingerprintWaiting = false }
 
   Variants {
     model: Quickshell.screens
@@ -2715,8 +2799,32 @@ Item {
       active: sections.active
       fixedEdge: sections.besideRight ? "end" : "center"
       crossSize: root.vertical ? sections.width : sections.height
-      x: root.vertical ? 0 : (sections.besideRight ? beginList.width : Math.round((sections.width - width) / 2))
+      // jimmy.thinkpad-bar: the whole island (begin, box, end) is centred, not the box.
+      x: root.vertical ? 0 : (sections.besideRight ? beginList.width : Math.round((sections.width - width + beginList.width - endList.width) / 2))
       y: root.vertical ? Math.round((sections.height - height) / 2) : 0
+    }
+
+    // Fingerprint prompt: the island goes light and grows.
+    Rectangle {
+      readonly property bool lit: sections.active && !root.vertical && root.fingerprintWaiting
+      z: 10
+      visible: opacity > 0
+      opacity: lit ? 1 : 0
+      width: beginList.width + centerBox.width + endList.width + 36 + (lit ? 120 : 0)
+      height: root.barSize + root.pillDepth
+      x: (beginList.x + endList.x + endList.width - width) / 2
+      anchors.verticalCenter: parent.verticalCenter
+      radius: height / 2
+      color: root.themeForeground
+      Behavior on opacity { NumberAnimation { duration: 150 } }
+      Behavior on width { NumberAnimation { duration: 250; easing.type: Easing.OutBack } }
+      Text {
+        anchors.centerIn: parent
+        text: "󰈷   Touch the fingerprint sensor"
+        color: Qt.rgba(root.background.r, root.background.g, root.background.b, 1)
+        font.family: root.fontFamily
+        font.pixelSize: 18
+      }
     }
   }
 
