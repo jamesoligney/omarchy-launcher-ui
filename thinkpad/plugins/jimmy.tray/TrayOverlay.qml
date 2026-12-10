@@ -88,9 +88,9 @@ PanelWindow {
     width: grid.implicitWidth + 48
     height: grid.implicitHeight + 48
     radius: 16
-    color: Qt.rgba(Color.background.r, Color.background.g, Color.background.b, 0.94)
+    color: Qt.rgba(Color.background.r, Color.background.g, Color.background.b, 0.72)
     border.width: 1
-    border.color: Color.accent
+    border.color: Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.35)
     focus: true
 
     Keys.onPressed: event => {

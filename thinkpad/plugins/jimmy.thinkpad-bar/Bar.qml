@@ -751,6 +751,86 @@ Item {
       else if ("close" in activePopout) activePopout.close()
     }
     activePopout = owner
+    centerLeaderPanels()
+  }
+
+  // jimmy.thinkpad-bar: the leader panels open centred, in the SwayNC toast
+  // look. Their cards are re-bound here, so no panel (stock network included)
+  // needs editing. Runs as a panel opens, before its first frame.
+  readonly property var centeredPanels: ["jimmy.clock", "jimmy.power", "jimmy.weather", "omarchy.network"]
+  readonly property color glass: Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, 0.72)
+  readonly property color glassEdge: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.35)
+
+  function centerLeaderPanels() {
+    for (var slot of moduleSlots)
+      if (slot && slot.activeItem && centeredPanels.indexOf(slot.moduleName) !== -1) centerPanelIn(slot.activeItem, 0)
+  }
+
+  function centerPanelIn(item, depth) {
+    if (item.cardOrigin === undefined) {
+      if (depth < 4) for (var child of item.data || []) if (child) centerPanelIn(child, depth + 1)
+      return
+    }
+    var card = item.contentItem[0]
+    while (card && card.borderSpec === undefined) card = card.parent
+    if (!card || card.objectName === "centered") return
+    card.objectName = "centered"
+    card.x = Qt.binding(() => Math.round((card.parent.width - card.width) / 2))
+    card.y = Qt.binding(() => Math.round((card.parent.height - card.height) / 2))
+    card.color = Qt.binding(() => root.glass)
+    card.radius = 16
+    item.borderSpec = Qt.binding(() => Commons.Border.flat(root.glassEdge, 1))
+  }
+
+  // jimmy.thinkpad-bar: Alt+D, T. Time and date, centred; Esc, click or 5s.
+  ShellIpc {
+    target: "jimmy.time"
+    function toggle(): void { timeCard.visible = !timeCard.visible }
+  }
+  PanelWindow {
+    id: timeCard
+    property date now: new Date()
+    onVisibleChanged: if (visible) now = new Date()
+    visible: false
+    color: "transparent"
+    anchors { top: true; bottom: true; left: true; right: true }
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "omarchy-keyboard-panel"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    Timer { interval: 5000; running: timeCard.visible; onTriggered: timeCard.visible = false }
+    MouseArea { anchors.fill: parent; onClicked: timeCard.visible = false }
+    Rectangle {
+      anchors.centerIn: parent
+      width: Math.max(260, timeText.implicitWidth + 64)
+      height: timeText.implicitHeight + 40
+      radius: 16
+      color: root.glass
+      border.width: 1
+      border.color: root.glassEdge
+      focus: true
+      Keys.onEscapePressed: timeCard.visible = false
+      Column {
+        id: timeText
+        anchors.centerIn: parent
+        spacing: 4
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: Qt.formatDateTime(timeCard.now, "h:mm AP")
+          color: Commons.Color.accent
+          font.family: root.fontFamily
+          font.pixelSize: 44
+          font.weight: Font.Medium
+        }
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: Qt.formatDateTime(timeCard.now, "dddd d MMMM")
+          color: Commons.Color.foreground
+          font.family: root.fontFamily
+          font.pixelSize: 17
+        }
+      }
+    }
   }
 
   function releasePopout(owner) {

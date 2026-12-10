@@ -84,7 +84,7 @@ o.bind("SUPER + O", "Pop window out (float & pin)", "omarchy-hyprland-window-pop
 -- leaves it too (catchall), so Alt+D alone does nothing until a letter.
 o.bind("ALT + D", "Leader", hl.dsp.submap("leader"))
 pcall(hl.define_submap, "leader", "reset", function()
-  o.bind("T", "Time", [[notify-send -a Time "$(date '+%-I:%M %p')" "$(date '+%A %-d %B')"]])
+  o.bind("T", "Time", "omarchy-shell jimmy.time toggle")
   o.bind("C", "Calendar", "omarchy-shell shell toggle omarchy.clock")
   o.bind("B", "Battery and power", "omarchy-shell shell toggle omarchy.power")
   o.bind("W", "Weather", "omarchy-shell shell toggle omarchy.weather")

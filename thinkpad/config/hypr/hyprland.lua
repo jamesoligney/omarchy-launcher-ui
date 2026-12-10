@@ -46,3 +46,5 @@ pcall(require, "hypr.hyprfocus")
 
 -- SwayNC glass: blur behind toasts and the notification centre only where painted.
 hl.layer_rule({ match = { namespace = "^swaync-(notification-window|control-center)$" }, blur = true, ignore_alpha = 0.3 })
+-- Same glass for the centred Alt+D panels.
+hl.layer_rule({ match = { namespace = "^omarchy-(keyboard-panel|tray-overlay)$" }, blur = true, ignore_alpha = 0.3 })
