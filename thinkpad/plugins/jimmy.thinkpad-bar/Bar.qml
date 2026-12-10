@@ -1854,12 +1854,14 @@ Item {
       onStreamFinished: root.leaderHints = JSON.parse(text).filter(b => b.submap === "leader" && b.description)
     }
   }
+  // The same tiles as the tray overlay (jimmy.tray/TrayOverlay.qml).
+  readonly property var leaderGlyphs: ({ T: "󰥔", C: "󰃭", B: "󰁹", W: "󰖕", N: "󰖩", Q: "󰀻" })
   PanelWindow {
     visible: root.leaderActive
     screen: Quickshell.screens.find(s => s.name === root.focusedScreenName()) || null
     exclusionMode: ExclusionMode.Ignore
-    implicitWidth: hintGrid.implicitWidth + 80
-    implicitHeight: hintGrid.implicitHeight + 80
+    implicitWidth: hintGrid.implicitWidth + 48
+    implicitHeight: hintGrid.implicitHeight + 48
     color: "transparent"
     WlrLayershell.namespace: "omarchy-leader-hints"
     WlrLayershell.layer: WlrLayer.Overlay
@@ -1872,35 +1874,47 @@ Item {
       Grid {
         id: hintGrid
         anchors.centerIn: parent
-        columns: 2
-        columnSpacing: 56
-        rowSpacing: 22
+        columns: 3
+        spacing: 12
         Repeater {
-          model: root.leaderHints
-          Row {
+          // Esc needs no tile; it, and any unbound key, still leaves.
+          model: root.leaderHints.filter(b => b.key !== "Escape")
+          Rectangle {
+            id: hint
             required property var modelData
-            readonly property bool esc: modelData.key === "Escape"
-            spacing: 18
-            Rectangle {
-              width: 56
-              height: 56
-              radius: 12
-              color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.08)
-              Text {
-                anchors.centerIn: parent
-                text: parent.parent.esc ? "Esc" : parent.parent.modelData.key
-                color: Commons.Color.accent
-                font.family: root.fontFamily
-                font.pixelSize: parent.parent.esc ? 20 : 30
-              }
-            }
+            width: 170
+            height: 130
+            radius: 12
+            color: Qt.rgba(root.themeForeground.r, root.themeForeground.g, root.themeForeground.b, 0.05)
             Text {
-              width: 220
-              anchors.verticalCenter: parent.verticalCenter
-              text: parent.esc ? "Leave" : parent.modelData.description
-              color: root.themeForeground
+              x: 12
+              y: 8
+              text: hint.modelData.key
+              color: Commons.Color.accent
               font.family: root.fontFamily
-              font.pixelSize: 26
+              font.pixelSize: 24
+            }
+            Column {
+              anchors.centerIn: parent
+              spacing: 14
+              Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: 48
+                verticalAlignment: Text.AlignVCenter
+                text: root.leaderGlyphs[hint.modelData.key] || "󰘔"
+                color: root.themeForeground
+                font.family: Commons.Style.font.family
+                font.pixelSize: 42
+              }
+              Text {
+                width: 160
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                text: hint.modelData.description
+                color: root.themeForeground
+                font.family: root.fontFamily
+                font.pixelSize: 18
+              }
             }
           }
         }
