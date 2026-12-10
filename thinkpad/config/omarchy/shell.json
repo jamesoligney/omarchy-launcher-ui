@@ -10,7 +10,7 @@
       ],
       "centerBegin": [
         {
-          "dateFormat": "ddd d MMM",
+          "dateFormat": "ddd, MMM d",
           "id": "jimmy.clock",
           "timeFormat": "h:mm AP"
         },
@@ -53,10 +53,10 @@
           "hideAccountEmails": true,
           "keeperPasswordFile": "",
           "keeperUrl": "",
-          "liveAccountActivity": true,
+          "liveAccountActivity": false,
           "proxyKeyFile": "",
           "proxyUrl": "http://127.0.0.1:8317",
-          "refreshIntervalSec": 300,
+          "refreshIntervalSec": 900,
           "squareUsageCards": false,
           "usageSource": "direct",
           "warningThreshold": 25

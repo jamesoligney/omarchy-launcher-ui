@@ -48,3 +48,8 @@ pcall(require, "hypr.hyprfocus")
 hl.layer_rule({ match = { namespace = "^swaync-(notification-window|control-center)$" }, blur = true, ignore_alpha = 0.3 })
 -- Same glass for the centred Alt+D panels.
 hl.layer_rule({ match = { namespace = "^omarchy-(keyboard-panel|tray-overlay)$" }, blur = true, ignore_alpha = 0.3 })
+
+-- Rounded corners and a gap between windows only. Last, so it wins over the
+-- toggles (window-no-gaps zeroes both); edge gaps and borders stay theirs.
+hl.config({ general = { gaps_in = 4 }, decoration = { rounding = 12 } })
+o.window({ tag = "pop" }, { rounding = 12 })
