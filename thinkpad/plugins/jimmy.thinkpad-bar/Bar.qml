@@ -754,21 +754,26 @@ Item {
     centerLeaderPanels()
   }
 
-  // jimmy.thinkpad-bar: the leader panels open centred, in the SwayNC toast
-  // look. Their cards are re-bound here, so no panel (stock network included)
-  // needs editing. Runs as a panel opens, before its first frame.
-  readonly property var centeredPanels: ["jimmy.clock", "jimmy.power", "jimmy.weather", "omarchy.network"]
+  // jimmy.thinkpad-bar: the leader and tray panels open centred, in the SwayNC
+  // toast look. Their cards are re-bound here, so no panel (stock or third
+  // party) needs editing. Runs as a panel opens, before its first frame.
   readonly property color glass: Qt.rgba(Commons.Color.background.r, Commons.Color.background.g, Commons.Color.background.b, 0.72)
   readonly property color glassEdge: Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.35)
 
   function centerLeaderPanels() {
+    var ids = ["jimmy.clock", "jimmy.power", "jimmy.weather"].concat((layoutConfig.tray || []).map(entryId))
     for (var slot of moduleSlots)
-      if (slot && slot.activeItem && centeredPanels.indexOf(slot.moduleName) !== -1) centerPanelIn(slot.activeItem, 0)
+      if (slot && slot.activeItem && ids.indexOf(slot.moduleName) !== -1) centerPanelIn(slot.activeItem, 0)
   }
 
   function centerPanelIn(item, depth) {
     if (item.cardOrigin === undefined) {
-      if (depth < 4) for (var child of item.data || []) if (child) centerPanelIn(child, depth + 1)
+      // A Loader's window (Tricky Tiles) is in .item, not .data.
+      if (depth >= 4) return
+      if (item.item) centerPanelIn(item.item, depth + 1)
+      // By index: not every `data` is a list (a FileView's is a method).
+      var kids = item.data
+      for (var i = 0; kids && i < kids.length; i++) if (kids[i]) centerPanelIn(kids[i], depth + 1)
       return
     }
     var card = item.contentItem[0]

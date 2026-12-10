@@ -184,7 +184,7 @@ BarWidget {
       else root.togglePanel()
     }
 
-    // Time, then the date after a 40px gap: one size (20px), the Thin face
+    // Date, then the time after a 40px gap: one size (20px), the Thin face
     // and one muted ink (65%), matching the battery percent in jimmy.power;
     // the spacers after it in shell.json are 40px too, so the gaps are equal.
     Row {
@@ -193,17 +193,17 @@ BarWidget {
       anchors.centerIn: parent
       spacing: 40
       Text {
-        anchors.baseline: dateLabel.baseline
-        text: root.displayDate.toLocaleString(root.formatLocale, root.setting("timeFormat", "h:mm AP"))
+        id: dateLabel
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.displayDate.toLocaleString(root.formatLocale, root.setting("dateFormat", "ddd d MMM"))
         color: Util.alpha(button.foreground, 0.65)
         font.family: "SF Compact Display Thin"
         font.pixelSize: 20
         renderType: Text.NativeRendering
       }
       Text {
-        id: dateLabel
-        anchors.verticalCenter: parent.verticalCenter
-        text: root.displayDate.toLocaleString(root.formatLocale, root.setting("dateFormat", "ddd d MMM"))
+        anchors.baseline: dateLabel.baseline
+        text: root.displayDate.toLocaleString(root.formatLocale, root.setting("timeFormat", "h:mm AP"))
         color: Util.alpha(button.foreground, 0.65)
         font.family: "SF Compact Display Thin"
         font.pixelSize: 20
