@@ -34,10 +34,22 @@ Efficient, clean, and light code is the standard, every iteration. No bloated, h
 Backups must be complete: **audit first, never commit a fraction.** Before snapshotting anything, list every file that determines the behaviour in question (plugins, binds, shell.json, shell.toml, hooks, themes, hypr includes, anything the loader pulls in), then include all of it. Anything left out must be named exactly in the report with the reason. Never put runtime state (clipboard history, pins, recents, pause flag, notifications) in git: it can hold copied secrets. Back it up locally in a timestamped, mode-700 folder under `~/.local/state/omarchy-launcher-backups/`. Verify the live files are unchanged (checksums before and after) and that the snapshot equals live.
 
 ## Build start / end — standing rule
+- **Swapping a system?** The brief and the build need the parity table first: see [Swap Parity Audit](#swap-parity-audit). No install before James has chosen.
 - **Build start:** `omarchy-kbd-backlight hold` (saves the keyboard backlight level, sets it to 0, pauses the ambient-light daemon). If the screen must stay on for the build, `omarchy toggle idle stay-awake`.
 - **Build end:** `omarchy-kbd-backlight release` (restores the level, auto resumes) and, if stay-awake was set, `omarchy toggle idle allow-idle`. Confirm `omarchy-shell idle status` shows `"stayAwake": false`, so the screensaver kicks on as normal.
 - Never use bare `omarchy toggle idle` to check state; it flips it. Check with `omarchy toggle idle status` (`enabled:true` there means stay-awake is ON) or `omarchy-shell idle status`.
 - Do not set the keyboard backlight with raw `brightnessctl` during a build: the daemon treats an outside change as a manual override and takes over again after 10 minutes. `hold` pauses it until `release`, and a forgotten hold expires after 4 hours.
+
+## Swap Parity Audit
+
+Before swapping any system for a replacement (notification daemon, launcher, bar, window animations, etc.), do a parity audit FIRST, before any install.
+
+1. Inventory the current system from the LIVE system, not from memory — list every function it actually provides, including the small ones (click hints, DND, centre/history, actions, grouping, expiry, bar indicator, keybinds, etc.)
+2. Compare it to the replacement, feature by feature, in a parity table: Green = replacement does it, Yellow = does it differently, Red = doesn't do it
+3. Surface gaps UP FRONT — if the replacement cannot do something the current system does, say so before install, with a choice: accept the loss, build a shim to keep it, or don't swap. No silent regressions. A partial fix (e.g. only the default click hint, not all options) must be flagged as partial, not presented as complete
+4. Recommend extras — list what the replacement ADDS that the current system doesn't have, so the swap is chosen for a gain, not just for looks. Parity is the floor, not the ceiling
+
+No swap brief is complete without that parity table. No install happens until James has seen the gaps and chosen.
 
 ## Current state (2026-11-23)
 - v1 launcher live, v2 live with spaced keybind symbols (`⌘ ⇧ B`, `⌥ H`) and a 15–20% smaller panel. Animation did not land (see above).
