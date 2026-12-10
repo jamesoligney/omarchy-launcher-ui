@@ -123,7 +123,8 @@ Item {
   readonly property bool consoleFading: consoleBlendAnimation.running || consoleBlend !== (consoleShown ? 1 : 0)
 
   // Alpha is mixed too, so translucent theme text stays translucent.
-  property color barForeground: useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground
+  // jimmy: bar ink is 65%; anything live or active is 100%.
+  property color barForeground: Util.alpha(useTransparentForeground ? Util.mix(transparentForeground, themeForeground, consoleBlend) : themeForeground, 0.65)
   property bool foregroundAnimationWanted: true
   readonly property bool foregroundAnimationEnabled: foregroundAnimationWanted && !consoleFading
   property color background: Commons.Color.bar.background
@@ -503,6 +504,9 @@ Item {
     var next = clickTargets.slice()
     next.push(target)
     clickTargets = next
+    // jimmy: indicators show only while live (inactive ones, revealed on
+    // hover, are dimmed by their own opacity), so they take the full ink.
+    if ("effectiveActive" in target) target.foreground = Qt.binding(function() { return Util.alpha(root.barForeground, 1) })
   }
 
   function unregisterClickTarget(target) {

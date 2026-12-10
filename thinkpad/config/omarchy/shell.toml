@@ -1,0 +1,4 @@
+# Bar icons at the bar's 14px text size.
+[bar]
+icon-font = 14
+icon-size = 14

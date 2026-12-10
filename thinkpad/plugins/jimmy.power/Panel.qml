@@ -458,12 +458,12 @@ Panel {
     readonly property real paintedContentWidth: labelWidth
     anchors.fill: parent
     bar: root.bar
-    // Same size, Thin face and muted ink as the time and date in jimmy.clock;
+    // Same size, face and muted ink as the time and date in jimmy.clock;
     // no side margin, so the spacer before it is the whole gap.
-    fontFamily: "SF Compact Display Thin"
-    fontSize: 20
+    fontSize: 14
     horizontalMargin: 0
-    foreground: Commons.Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, 0.65)
+    // Full ink while charging.
+    foreground: Commons.Util.alpha(root.bar ? root.bar.barForeground : Commons.Color.foreground, root.charging ? 1 : 0.65)
     // Bolt before the percent while charging (not when full or held at the limit).
     text: (root.charging ? "󱐋 " : "") + Commons.I18n.formatNumber(Math.round(root.batteryFraction * 100)) + "%"
     tooltipText: ""

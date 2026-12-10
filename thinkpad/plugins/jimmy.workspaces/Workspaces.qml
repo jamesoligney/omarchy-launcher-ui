@@ -144,7 +144,7 @@ BarWidget {
   readonly property real segGap: 2
   readonly property real endRadius: Math.round(6 * tileH / 27)
   readonly property real trailingGap: Style.spaceReal(1.5)
-  readonly property color quiet: Util.alpha(Commons.Color.foreground, 0.72)
+  readonly property color quiet: Util.alpha(Commons.Color.foreground, 0.65)
   readonly property color trackColor: Util.alpha(Commons.Color.foreground, 0.10)
   // Accent at 30% flattened onto the black bar, so the track never shows through.
   readonly property color pillColor: Qt.rgba(Commons.Color.accent.r * 0.30, Commons.Color.accent.g * 0.30, Commons.Color.accent.b * 0.30, 1)
@@ -179,7 +179,8 @@ BarWidget {
     id: wt
     function wiggle() { anim.restart() }
     font.family: root.fontFamily
-    font.pixelSize: 18
+    font.weight: Font.Medium
+    font.pixelSize: 14
     renderType: Text.NativeRendering
     Wiggle { id: anim; item: wt }
   }
@@ -280,7 +281,6 @@ BarWidget {
               width: root.segW
               height: tile.segH
               clip: seg.first || seg.last
-              opacity: 0.7
               Rectangle {
                 width: seg.clip ? root.segW + tile.corner * 2 : parent.width
                 height: seg.clip ? parent.height + tile.corner * 2 : parent.height
@@ -308,7 +308,7 @@ BarWidget {
   // scrolling: a strip of cards) that wiggles when the layout changes.
   readonly property real chipGap: Style.space(7)
   readonly property real iconSize: 14
-  readonly property color muted: Util.alpha(Commons.Color.foreground, 0.55)
+  readonly property color muted: Util.alpha(Commons.Color.foreground, 0.65)
 
   Rectangle {
     visible: root.modeLetter !== ""

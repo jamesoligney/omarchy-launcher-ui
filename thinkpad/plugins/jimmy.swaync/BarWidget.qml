@@ -38,9 +38,11 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
-    text: root.dnd ? "󰂛" : (root.count > 0 ? "󰂚" : "󰂜")
+    // On the bar only when live, so full ink; accent with notifications waiting.
+    foreground: Util.alpha(root.bar ? root.bar.barForeground : Color.foreground, 1)
     active: !root.dnd && root.count > 0
     activeColor: Color.accent
+    text: root.dnd ? "󰂛" : (root.count > 0 ? "󰂚" : "󰂜")
     slotSize: Style.bar.statusSlot
     tooltipText: root.dnd ? "Do Not Disturb is on" : root.count + " notifications"
     onPressed: function(mouseButton) {

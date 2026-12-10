@@ -1,0 +1,41 @@
+diff --git i/Panel.qml w/Panel.qml
+index a2a435f..25d480a 100644
+--- i/Panel.qml
++++ w/Panel.qml
+@@ -675,7 +675,7 @@ Ui.Panel {
+             Item {
+               id: providerMark
+               y: Math.round((parent.height - height) / 2)
+-              width: Style.space(providerChip.modelData.id === "codex" ? 13 : 12)
++              width: providerChip.modelData.id === "codex" ? 15 : 14
+               height: width
+ 
+               Image {
+@@ -695,6 +695,7 @@ Ui.Panel {
+                 visible: providerMarkImage.status === Image.Ready
+                 colorization: 1.0
+                 colorizationColor: providerChip.contentColor
++                opacity: providerChip.contentColor.a
+               }
+ 
+               Text {
+@@ -704,8 +705,8 @@ Ui.Panel {
+                 text: UsageLogic.providerMark(String(providerChip.modelData.id))
+                 color: providerChip.contentColor
+                 font.family: root.fontFamily
+-                font.pixelSize: Style.font.caption
+-                font.bold: true
++                font.pixelSize: 14
++                font.weight: Font.Medium
+               }
+             }
+ 
+@@ -716,7 +717,7 @@ Ui.Panel {
+               text: providerChip.remainingText
+               color: providerChip.contentColor
+               font.family: root.fontFamily
+-              font.pixelSize: Style.font.bodySmall
++              font.pixelSize: 14
+               font.weight: Font.Medium
+             }
+ 

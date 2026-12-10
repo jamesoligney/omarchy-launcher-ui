@@ -64,8 +64,8 @@ BarWidget {
     }
   }
 
-  // jimmy.weather: icon and temperature at the bar's 20px text size, in the
-  // clock's thin face and ink; panel unchanged.
+  // jimmy.weather: icon and temperature at the bar's 14px, both centred on
+  // their ink (glyph outline, figure height) rather than their line boxes.
   WidgetButton {
     id: button
     anchors.fill: parent
@@ -79,24 +79,31 @@ BarWidget {
       id: content
       anchors.centerIn: parent
       spacing: 10
-      Text {
+      OpticalGlyph {
         id: icon
         anchors.verticalCenter: parent.verticalCenter
+        width: 14
+        height: 14
+        paintedSize: 14
+        fontSize: 14
         text: panelLoader.item ? panelLoader.item.label : ""
         color: button.foreground
-        font.family: Style.font.family
-        font.pixelSize: 20
-        renderType: Text.NativeRendering
       }
       Text {
+        id: temp
         anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: (metrics.descent - metrics.ascent + metrics.tightBoundingRect("0").height) / 2
         visible: text !== ""
         text: panelLoader.item && panelLoader.item.reportTempNum !== "" ? panelLoader.item.reportTempNum + panelLoader.item.tempUnit : ""
         color: button.foreground
-        opacity: 0.65
-        font.family: "SF Compact Display Thin"
-        font.pixelSize: 20
+        font.family: button.fontFamily
+        font.weight: Font.Medium
+        font.pixelSize: 14
         renderType: Text.NativeRendering
+      }
+      FontMetrics {
+        id: metrics
+        font: temp.font
       }
     }
     // Tooltip suppressed because the panel is the detail view.
